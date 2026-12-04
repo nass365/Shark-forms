@@ -1,0 +1,58 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { createAnonClient } from "@/lib/supabase/server";
+import { isValidSlug } from "@/lib/slug";
+import { parseDesignSettings, parseFormSchema } from "@/lib/form-schema/schema";
+import { issueFormToken } from "@/lib/form-token";
+import { parseTrackingSettings } from "@/lib/tracking/settings";
+import { PublicForm } from "@/features/tracking/public-form";
+
+export const metadata: Metadata = { robots: { index: false, follow: false } };
+
+type Params = Promise<{ slug: string }>;
+
+/**
+ * Página pública. Consulta com a chave pública (anon) e sem sessão: o RLS só
+ * libera formulários publicados e apenas as colunas de publicação.
+ * É a ÚNICA página que pode carregar o Meta Pixel.
+ */
+export default function PublicFormPage({ params }: { params: Params }) {
+  return (
+    <Suspense fallback={<div className="fixed inset-0 animate-pulse bg-muted/40" />}>
+      <PublicFormData params={params} />
+    </Suspense>
+  );
+}
+
+async function PublicFormData({ params }: { params: Params }) {
+  const { slug } = await params;
+  if (!isValidSlug(slug)) notFound();
+
+  const supabase = createAnonClient();
+  const { data: form } = await supabase
+    .from("forms")
+    .select("id, slug, title, published_schema, published_design_settings, meta_pixel_id, tracking_settings")
+    .eq("slug", slug)
+    .eq("status", "published")
+    .maybeSingle();
+  if (!form) notFound();
+
+  const schema = parseFormSchema(form.published_schema);
+  if (!schema) notFound();
+
+  return (
+    <>
+      <title>{form.title}</title>
+      <PublicForm
+        schema={schema}
+        design={parseDesignSettings(form.published_design_settings)}
+        slug={form.slug}
+        token={issueFormToken(form.id)}
+        formTitle={form.title}
+        pixelId={form.meta_pixel_id}
+        tracking={parseTrackingSettings(form.tracking_settings)}
+      />
+    </>
+  );
+}

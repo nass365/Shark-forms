@@ -1,0 +1,186 @@
+-- =============================================================================
+-- Meu Form Builder — schema inicial
+-- Uso privado (um único administrador). Segurança garantida por RLS.
+-- =============================================================================
+
+-- -----------------------------------------------------------------------------
+-- Administradores autorizados
+-- Apenas usuários presentes nesta tabela administram formulários.
+-- -----------------------------------------------------------------------------
+create table if not exists public.app_admins (
+  user_id    uuid primary key references auth.users (id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
+alter table public.app_admins enable row level security;
+
+revoke all on public.app_admins from anon, authenticated;
+grant select on public.app_admins to authenticated;
+
+drop policy if exists "admins_read_self" on public.app_admins;
+create policy "admins_read_self" on public.app_admins
+  for select to authenticated
+  using (user_id = (select auth.uid()));
+
+-- Função usada pelas políticas. SECURITY DEFINER para consultar app_admins
+-- sem depender das políticas da própria tabela.
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.app_admins where user_id = (select auth.uid())
+  );
+$$;
+
+revoke execute on function public.is_admin() from public, anon;
+grant execute on function public.is_admin() to authenticated;
+
+-- -----------------------------------------------------------------------------
+-- updated_at automático
+-- -----------------------------------------------------------------------------
+create or replace function public.set_updated_at()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+-- -----------------------------------------------------------------------------
+-- forms
+-- `schema` / `design_settings`: rascunho editado no painel (privado).
+-- `published_schema` / `published_design_settings`: cópia congelada no momento
+-- da publicação. Somente essas colunas são expostas publicamente.
+-- -----------------------------------------------------------------------------
+create table if not exists public.forms (
+  id                        uuid primary key default gen_random_uuid(),
+  title                     text not null check (char_length(title) between 1 and 200),
+  slug                      text not null unique
+                              check (char_length(slug) between 3 and 80
+                                     and slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  description               text check (description is null or char_length(description) <= 1000),
+  status                    text not null default 'draft' check (status in ('draft', 'published')),
+  schema                    jsonb not null default '{}'::jsonb,
+  design_settings           jsonb not null default '{}'::jsonb,
+  meta_pixel_id             text check (meta_pixel_id is null or meta_pixel_id ~ '^[0-9]{5,20}$'),
+  published_schema          jsonb,
+  published_design_settings jsonb,
+  published_at              timestamptz,
+  created_at                timestamptz not null default now(),
+  updated_at                timestamptz not null default now(),
+  constraint forms_published_has_snapshot
+    check (status <> 'published' or (published_schema is not null and published_at is not null))
+);
+
+create index if not exists forms_status_idx on public.forms (status);
+create index if not exists forms_updated_at_idx on public.forms (updated_at desc);
+
+drop trigger if exists forms_set_updated_at on public.forms;
+create trigger forms_set_updated_at
+  before update on public.forms
+  for each row execute function public.set_updated_at();
+
+alter table public.forms enable row level security;
+
+-- Privilégios por coluna: o público (anon) só enxerga dados de publicação.
+revoke all on public.forms from anon, authenticated;
+grant select, insert, update, delete on public.forms to authenticated;
+grant select (id, slug, title, description, status, published_schema,
+              published_design_settings, meta_pixel_id, published_at)
+  on public.forms to anon;
+
+drop policy if exists "forms_admin_all" on public.forms;
+create policy "forms_admin_all" on public.forms
+  for all to authenticated
+  using ((select public.is_admin()))
+  with check ((select public.is_admin()));
+
+drop policy if exists "forms_public_read_published" on public.forms;
+create policy "forms_public_read_published" on public.forms
+  for select to anon
+  using (status = 'published');
+
+-- -----------------------------------------------------------------------------
+-- responses
+-- Sem acesso público algum. Inserções acontecem somente pelo endpoint do
+-- servidor (service role), depois de validar o formulário publicado.
+-- -----------------------------------------------------------------------------
+create table if not exists public.responses (
+  id           uuid primary key default gen_random_uuid(),
+  form_id      uuid not null references public.forms (id) on delete cascade,
+  answers      jsonb not null default '{}'::jsonb,
+  status       text not null default 'completed' check (status in ('in_progress', 'completed')),
+  session_id   text check (session_id is null or char_length(session_id) <= 64),
+  metadata     jsonb not null default '{}'::jsonb,
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now(),
+  completed_at timestamptz
+);
+
+create index if not exists responses_form_created_idx on public.responses (form_id, created_at desc);
+create index if not exists responses_created_idx on public.responses (created_at desc);
+create unique index if not exists responses_form_session_uidx
+  on public.responses (form_id, session_id) where session_id is not null;
+
+drop trigger if exists responses_set_updated_at on public.responses;
+create trigger responses_set_updated_at
+  before update on public.responses
+  for each row execute function public.set_updated_at();
+
+alter table public.responses enable row level security;
+
+revoke all on public.responses from anon, authenticated;
+grant select, update, delete on public.responses to authenticated;
+
+drop policy if exists "responses_admin_read" on public.responses;
+create policy "responses_admin_read" on public.responses
+  for select to authenticated
+  using ((select public.is_admin()));
+
+drop policy if exists "responses_admin_update" on public.responses;
+create policy "responses_admin_update" on public.responses
+  for update to authenticated
+  using ((select public.is_admin()))
+  with check ((select public.is_admin()));
+
+drop policy if exists "responses_admin_delete" on public.responses;
+create policy "responses_admin_delete" on public.responses
+  for delete to authenticated
+  using ((select public.is_admin()));
+
+-- -----------------------------------------------------------------------------
+-- form_events
+-- Funil: view → start → complete. Um evento de cada tipo por sessão.
+-- -----------------------------------------------------------------------------
+create table if not exists public.form_events (
+  id         uuid primary key default gen_random_uuid(),
+  form_id    uuid not null references public.forms (id) on delete cascade,
+  event_type text not null check (event_type in ('view', 'start', 'complete')),
+  session_id text not null check (char_length(session_id) between 8 and 64),
+  created_at timestamptz not null default now(),
+  unique (form_id, session_id, event_type)
+);
+
+create index if not exists form_events_form_type_idx on public.form_events (form_id, event_type);
+
+alter table public.form_events enable row level security;
+
+revoke all on public.form_events from anon, authenticated;
+grant select, delete on public.form_events to authenticated;
+
+drop policy if exists "form_events_admin_read" on public.form_events;
+create policy "form_events_admin_read" on public.form_events
+  for select to authenticated
+  using ((select public.is_admin()));
+
+drop policy if exists "form_events_admin_delete" on public.form_events;
+create policy "form_events_admin_delete" on public.form_events
+  for delete to authenticated
+  using ((select public.is_admin()));
