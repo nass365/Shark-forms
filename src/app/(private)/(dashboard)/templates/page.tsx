@@ -12,7 +12,7 @@ export default function TemplatesPage() {
     name: t.name,
     category: t.category,
     description: t.description,
-    color: t.design.buttonColor ?? "#4f46e5",
+    color: t.design.buttonColor ?? "#0f6e8c",
     questions: t.schema.blocks.map((b) => ({ id: b.id, title: b.title, type: BLOCK_TYPE_LABELS[b.type] })),
   }));
 

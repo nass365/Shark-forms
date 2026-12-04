@@ -3,7 +3,8 @@
 import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FileText, LayoutDashboard, LayoutTemplate, MessageSquareText, Settings, Sparkles } from "lucide-react";
+import { FileText, LayoutDashboard, LayoutTemplate, MessageSquareText, Settings } from "lucide-react";
+import { SharkIcon } from "@/components/brand/logo";
 import {
   Sidebar,
   SidebarContent,
@@ -61,11 +62,11 @@ export function AppSidebar({ footer }: { footer: ReactNode }) {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" render={<Link href="/dashboard" />}>
-              <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-[oklch(0.55_0.22_300)] text-primary-foreground shadow-sm">
-                <Sparkles className="size-4" />
-              </div>
+              <SharkIcon />
               <div className="grid flex-1 text-left leading-tight">
-                <span className="truncate font-semibold tracking-tight">Formulários</span>
+                <span className="truncate font-display font-extrabold tracking-tight">
+                  shark<span className="text-primary">forms</span>
+                </span>
                 <span className="truncate text-xs text-muted-foreground">Painel privado</span>
               </div>
             </SidebarMenuButton>

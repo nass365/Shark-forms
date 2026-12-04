@@ -1,20 +1,20 @@
-import { Sparkles } from "lucide-react";
+import { SharkIcon } from "@/components/brand/logo";
 
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
     <main className="relative flex min-h-svh flex-1 items-center justify-center overflow-hidden px-4 py-12">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_50%_0%,color-mix(in_oklch,var(--primary)_18%,transparent),transparent)]"
-      />
+      {/* faixa "abyss" com a linha d'água da marca */}
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-1/2 bg-abyss">
+        <div className="absolute inset-x-0 bottom-0 h-1 bg-primary" />
+      </div>
       <div className="w-full max-w-sm space-y-8">
-        <div className="flex flex-col items-center gap-3 text-center">
-          <div className="flex size-11 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-[oklch(0.55_0.22_300)] text-primary-foreground shadow-lg shadow-primary/25">
-            <Sparkles className="size-5" />
-          </div>
+        <div className="flex flex-col items-center gap-3 text-center text-on-abyss">
+          <SharkIcon className="size-12 rounded-xl" />
           <div>
-            <h1 className="text-xl font-semibold tracking-tight">Formulários</h1>
-            <p className="text-sm text-muted-foreground">Painel privado</p>
+            <h1 className="font-display text-2xl font-extrabold tracking-tight">
+              shark<span className="text-[#3FB6D3]">forms</span>
+            </h1>
+            <p className="text-sm opacity-80">Formulários afiados. Respostas rápidas.</p>
           </div>
         </div>
         {children}

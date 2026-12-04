@@ -23,7 +23,7 @@ export const TEMPLATES: FormTemplate[] = [
     name: "Captura de leads",
     category: "Marketing",
     description: "Qualifique contatos interessados com nome, e-mail, WhatsApp e momento de compra.",
-    design: accent("#4f46e5"),
+    design: accent("#0f6e8c"),
     schema: {
       schemaVersion: SCHEMA_VERSION,
       welcome: { id: "welcome", title: "Vamos conversar?", description: "Leva menos de 1 minuto.", buttonLabel: "Começar" },
