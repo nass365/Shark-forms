@@ -299,3 +299,5 @@ Microsserviços, Kubernetes, Kafka, um banco por cliente, API pública, aplicati
 Análise de campanhas (Meta + formulários + CRM): implementada como motor de regras, ver [analise-campanhas.md](analise-campanhas.md).
 
 Otimização de campanhas (propostas, aprovação, execução e autonomia limitada): ver [otimizacao.md](otimizacao.md). A avaliação diária usa o cron da Vercel, e não o `pg_cron`, porque precisa chamar a Meta com o token cifrado.
+
+Prospecção de clínicas (pesquisa, qualificação, conversa e agenda): ver [prospeccao.md](prospeccao.md).

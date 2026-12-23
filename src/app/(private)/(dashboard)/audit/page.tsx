@@ -18,6 +18,7 @@ const ENTITIES: Record<string, string> = {
   clients: "cliente", agency_members: "acesso da agência", client_members: "acesso ao cliente", crm_leads: "cadastro do CRM",
   crm_stages: "etapa do funil", crm_appointments: "agendamento", crm_proposals: "proposta",
   meta_connections: "conta da Meta", ad_accounts: "conta de anúncios",
+  prospecting: "prospecção", prospecting_settings: "regras de prospecção", prospects: "dados de clínica prospectada",
   optimizer: "alterações de campanhas", optimizer_settings: "regras de otimização", optimizer_campaign_rules: "regra de campanha",
 };
 const FIELDS: Record<string, string> = {
@@ -25,7 +26,7 @@ const FIELDS: Record<string, string> = {
   value_cents: "valor", status: "situação", source: "origem", campaign: "campanha", lost_reason: "motivo da perda", closed_at: "encerramento", role: "papel",
   position: "ordem", title: "título", starts_at: "data", location: "local", converted_client_id: "conversão", linhas: "linhas", contas: "contas", client_id: "cliente", contact_name: "contato",
   contact_email: "e-mail do contato", contact_phone: "telefone do contato", segment: "segmento", amount_cents: "valor", duration_minutes: "duração",
-  edicao: "permissão de edição", mode: "modo", max_change_pct: "mudança máxima", max_actions_per_day: "alterações por dia", cooldown_hours: "espera", max_account_daily: "máximo da conta",
+  enabled: "ligada ou desligada", edicao: "permissão de edição", mode: "modo", max_change_pct: "mudança máxima", max_actions_per_day: "alterações por dia", cooldown_hours: "espera", max_account_daily: "máximo da conta",
   min_leads: "mínimo de leads", min_impressions: "mínimo de impressões", min_days: "tempo mínimo", autonomy_actions: "ações automáticas", blocked: "proteção", autonomy: "autonomia",
   min_daily: "orçamento mínimo", max_daily: "orçamento máximo", stopped_at: "parada", stopped_by: "quem parou", stop_reason: "motivo da parada", campaign_name: "campanha", campaign_id: "ID da campanha",
 };

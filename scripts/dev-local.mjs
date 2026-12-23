@@ -5,11 +5,13 @@ import { spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { createLocalDb } from "./local-supabase/db.mjs";
 import { createMetaServer, LOCAL_META } from "./local-supabase/meta.mjs";
+import { createProspectingServer, LOCAL_PROSPECTING } from "./local-supabase/prospecting.mjs";
 import { OPTIMIZER_RESULTS, seed, seedCampaignResults } from "./local-supabase/seed.mjs";
 import { createSupabaseServer, LOCAL_KEYS } from "./local-supabase/server.mjs";
 
 const API_PORT = 54321;
 const META_PORT = 54322;
+const PROSPECTING_PORT = 54323;
 const APP_PORT = process.env.PORT ?? "3100";
 
 const mode = process.argv.includes("--build") ? "build" : process.argv.includes("--start") ? "start" : "dev";
@@ -20,6 +22,7 @@ if (mode !== "build") {
   await seedCampaignResults(db, await seed(db, passwords), OPTIMIZER_RESULTS);
   await new Promise((resolve, reject) => createSupabaseServer(db, { passwords }).once("error", reject).listen(API_PORT, "127.0.0.1", resolve));
   await new Promise((resolve, reject) => createMetaServer({ demo: true, optimizer: true }).server.once("error", reject).listen(META_PORT, "127.0.0.1", resolve));
+  await new Promise((resolve, reject) => createProspectingServer().server.once("error", reject).listen(PROSPECTING_PORT, "127.0.0.1", resolve));
   console.log(`Banco local em http://127.0.0.1:${API_PORT}. Contas de teste em scripts/local-supabase/seed.mjs`);
 }
 
@@ -46,6 +49,8 @@ const next = spawn(process.execPath, ["node_modules/next/dist/bin/next", mode, .
     META_WRITE_ENABLED: "true",
     CRON_SECRET: "rotina-diaria-local",
     META_MARKETING_API_VERSION: "",
+    ...LOCAL_PROSPECTING,
+    PROSPECTING_LOCAL_SIMULATOR_URL: `http://127.0.0.1:${PROSPECTING_PORT}`,
     META_LOCAL_SIMULATOR_URL: `http://127.0.0.1:${META_PORT}`,
   },
 });

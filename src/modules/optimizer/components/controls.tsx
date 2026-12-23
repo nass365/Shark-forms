@@ -1,15 +1,13 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { Check, OctagonX, Play, ScanSearch, SearchCheck, Undo2, X } from "lucide-react";
 import type { ActionResult } from "@/lib/action-result";
-import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
+import { Confirm } from "@/modules/core/components/confirm";
 import { useAction } from "@/modules/core/components/form-kit";
 import { checkAction, decideAction, evaluateNow, setStopped, undoAction } from "../actions";
 
@@ -18,25 +16,6 @@ type Outcome = { status: string; error: string | null } | null;
 const settle = (result: ActionResult<Outcome>): ActionResult<unknown> =>
   result.ok && result.data && result.data.status !== "executed" ? { ok: false, error: result.data.error ?? "A alteração não foi feita." } : result;
 
-function Confirm({ open, onOpenChange, title, description, action, destructive, pending, onConfirm, children }: {
-  open: boolean; onOpenChange: (open: boolean) => void; title: string; description: string; action: string; destructive?: boolean; pending: boolean; onConfirm: () => void; children?: ReactNode;
-}) {
-  return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{title}</AlertDialogTitle>
-          <AlertDialogDescription>{description}</AlertDialogDescription>
-        </AlertDialogHeader>
-        {children}
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={pending}>Cancelar</AlertDialogCancel>
-          <AlertDialogAction variant={destructive ? "destructive" : undefined} disabled={pending} onClick={onConfirm}>{pending ? <Spinner /> : null} {action}</AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
-  );
-}
 
 export function EvaluateButton({ clientId, accountId }: { clientId: string; accountId: string }) {
   const { pending, run } = useAction();

@@ -9,6 +9,7 @@ export async function MemberNav() {
 
   const crm: NavGroup = { label: "CRM", items: [] };
   if (agency) crm.items.push({ href: `/c/${agency.slug}/pipeline`, match: `/c/${agency.slug}`, label: "Comercial NASS", icon: "commercial" });
+  if (isAgency) crm.items.push({ href: "/prospecting", label: "Prospecção", icon: "prospecting" });
   if (isAgency) crm.items.push({ href: "/clients", label: "Clientes", icon: "clients" });
   // Atalhos: os clientes ativos (a agência vê os demais em Clientes).
   for (const c of clients.filter((c) => c.status === "active").slice(0, 8)) {

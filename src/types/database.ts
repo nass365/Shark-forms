@@ -93,6 +93,28 @@ type OptimizerActionRow = {
 };
 type OptimizerEventRow = { id: number; action_id: string; client_id: string; actor_id: string | null; status: OptimizerStatus; details: Json; created_at: string };
 
+type ProspectingSettingsRow = {
+  id: boolean; enabled: boolean; daily_target: number; searches_per_day: number; min_score: number; ufs: string[]; contacts_per_day: number; sender_name: string; offer: string;
+  privacy_email: string | null; meeting_owner: string | null; meeting_minutes: number; meeting_from: number; meeting_to: number; search_cursor: number; stopped_at: string | null; updated_at: string;
+};
+export type ProspectStatus = "found" | "no_site" | "unreachable" | "rejected" | "qualified" | "talking" | "human" | "meeting" | "opted_out" | "lost";
+export type ProspectRow = {
+  id: string; place_id: string | null; source: "google" | "inbound"; status: ProspectStatus; domain: string | null; site_url: string | null; name: string | null; phone: string | null;
+  email: string | null; instagram: string | null; city: string | null; uf: string | null; signals: Json; score: number | null; tier: "A" | "B" | "C" | null; reasons: Json; strategy: Json;
+  answers: Json; pending: string | null; human_reason: string | null; auto_replies: number; retry_at: string | null; lead_id: string | null; qualified_at: string | null; contacted_at: string | null;
+  created_at: string; updated_at: string;
+};
+type ContactPermissionRow = {
+  id: string; prospect_id: string; channel: "phone" | "whatsapp" | "email"; basis: "legitimate_interest" | "consent" | "inbound"; evidence: string; recorded_by: string | null; created_at: string; revoked_at: string | null;
+};
+export type ProspectMessageRow = {
+  id: string; prospect_id: string; direction: "in" | "out"; channel: "phone" | "whatsapp" | "email"; kind: "inbound" | "reply" | "first" | "followup" | "human" | "optout" | "call"; body: string;
+  status: "received" | "sending" | "sent" | "delivered" | "read" | "failed" | "uncertain" | "done"; intent: string | null; error: string | null; external_id: string | null; reply_to: string | null;
+  author_id: string | null; handled_at: string | null; created_at: string;
+};
+type ProspectEventRow = { id: number; prospect_id: string; agent: string; action: string; detail: string | null; actor_id: string | null; created_at: string };
+type ProspectingSearchRow = { id: number; term: string; city: string; uf: string; page: number; found: number | null; added: number | null; created_at: string };
+
 export type Database = {
   public: {
     Tables: {
@@ -116,6 +138,12 @@ export type Database = {
       ad_accounts: Table<AdAccountRow, "connection_id" | "meta_account_id">;
       meta_cache: Table<{ ad_account_id: string; key: string; payload: Json; fetched_at: string }, "ad_account_id" | "key" | "payload">;
       campaign_analyses: Table<CampaignAnalysisRow, "client_id" | "account_name" | "since" | "until" | "payload">;
+      prospecting_settings: Table<ProspectingSettingsRow>;
+      prospecting_searches: Table<ProspectingSearchRow, "term" | "city" | "uf">;
+      prospects: Table<ProspectRow>;
+      contact_permissions: Table<ContactPermissionRow, "prospect_id">;
+      prospect_messages: Table<ProspectMessageRow, "prospect_id">;
+      prospect_events: Table<ProspectEventRow, "prospect_id">;
       optimizer_global: Table<OptimizerStop & { id: boolean }, never>;
       optimizer_settings: Table<OptimizerSettingsRow, "client_id">;
       optimizer_campaign_rules: Table<OptimizerRuleRow, "client_id" | "campaign_id">;
@@ -260,6 +288,23 @@ export type Database = {
         Returns: number;
       };
       campaign_funnel: { Args: { p_client: string; p_since: string; p_until: string; p_tz: string }; Returns: Json };
+      prospect_claim_search: { Args: { p_term: string; p_city: string; p_uf: string; p_page: number; p_force?: boolean }; Returns: number | null };
+      prospect_register: { Args: { p_search: number; p_places: Json }; Returns: { id: string; place_id: string }[] };
+      prospect_save_research: { Args: { p_id: string; p: Json }; Returns: string | null };
+      prospect_inbound: { Args: { p_channel: string; p_address: string; p_external_id: string; p_body: string; p_name?: string }; Returns: string | null };
+      prospect_claim_send: { Args: { p_id: string; p_channel: string; p_kind: string; p_body: string; p_reply_to?: string; p_template?: boolean; p_author?: string }; Returns: string };
+      prospect_finish_send: { Args: { p_message: string; p_status: string; p_external_id?: string; p_error?: string }; Returns: undefined };
+      prospect_delivery: { Args: { p_external_id: string; p_status: string; p_error?: string }; Returns: undefined };
+      prospect_apply: { Args: { p_message: string; p_intent: string; p?: Json }; Returns: string | null };
+      prospect_busy: { Args: Record<PropertyKey, never>; Returns: { starts_at: string; minutes: number }[] };
+      prospect_book: { Args: { p_id: string; p_starts_at: string }; Returns: string };
+      save_prospecting_settings: { Args: { p: Json }; Returns: undefined };
+      prospecting_set_stopped: { Args: { p_stopped: boolean }; Returns: undefined };
+      prospect_record_call: { Args: { p_id: string; p_outcome: string; p_note?: string; p_who?: string; p_email?: string; p_phone?: string }; Returns: undefined };
+      prospect_assign: { Args: { p_id: string; p_human: boolean }; Returns: undefined };
+      prospect_opt_out: { Args: { p_id: string }; Returns: undefined };
+      prospect_erase: { Args: { p_id: string }; Returns: undefined };
+      prospecting_summary: { Args: Record<PropertyKey, never>; Returns: Json };
       optimizer_decide: { Args: { p_action: string; p_approve: boolean; p_note?: string }; Returns: OptimizerStatus };
       optimizer_undo: { Args: { p_action: string }; Returns: string };
       optimizer_validations: { Args: { p_client: string }; Returns: { kind: string; decided: number; executed: number; first_at: string | null; ok: boolean }[] };
