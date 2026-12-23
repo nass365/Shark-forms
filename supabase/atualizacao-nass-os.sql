@@ -2934,4 +2934,11 @@ revoke execute on function private.client_panel_data(uuid, date, date, boolean),
 revoke execute on function public.client_panel(uuid, date, date), public.agency_panel(date, date) from public, anon;
 grant execute on function public.client_panel(uuid, date, date), public.agency_panel(date, date) to authenticated;
 
+-- ===== 20261228000000_server_grants.sql =====
+-- Projetos novos do Supabase (e tabelas novas em projetos antigos) não dão mais
+-- acesso automático às tabelas. O servidor recebe aqui só o que usa diretamente;
+-- o restante do CRM passa por funções próprias. Onde o acesso já existe, não muda nada.
+grant select on public.forms, public.clients, public.profiles to service_role;
+grant select, insert, update on public.responses, public.form_events to service_role;
+
 commit;

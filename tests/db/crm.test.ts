@@ -300,6 +300,7 @@ describe("auditoria", () => {
 describe("depois da publicação", () => {
   it("o público não lista mais formulários e o servidor continua lendo", async () => {
     await applyMigration(db, migrationFiles().find((f) => f.startsWith("20261227"))!);
+    await applyMigration(db, "20261228000000_server_grants.sql");
     await expect(runAs(db, { role: "anon" }, (tx) => tx.query("select slug from forms"))).rejects.toMatchObject({ code: "42501" });
     const read = await runAs(db, { role: "service_role" }, (tx) => rows(tx, "select slug from forms where slug = 'nass-company-forms'"));
     expect(read).toHaveLength(1);

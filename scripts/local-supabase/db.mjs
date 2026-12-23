@@ -19,10 +19,11 @@ grant execute on function auth.uid() to public;
 create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
 create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text);
 alter table storage.objects enable row level security;
--- O Supabase concede tudo por padrão em public: sem isto, um revoke esquecido passaria nos testes.
-alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
-alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
+-- O pior caso dos dois mundos: projetos antigos concedem tudo em public (um revoke esquecido
+-- vazaria para o público) e os novos não concedem nada (um grant esquecido travaria o servidor).
+alter default privileges in schema public grant all on tables to anon, authenticated;
+alter default privileges in schema public grant all on sequences to anon, authenticated;
+alter default privileges in schema public grant execute on functions to anon, authenticated;
 `;
 
 export function migrationFiles() {

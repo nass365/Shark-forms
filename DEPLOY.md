@@ -64,7 +64,7 @@ A ordem importa: fora dela, os links `/f/...` podem parar.
 
 1. **Homologação primeiro:** num segundo projeto Supabase gratuito, rode `supabase/setup-completo.sql`, crie seu usuário, rode `supabase/setup-admin.sql` e depois o passo 3.
 2. Em produção, exporte antes uma cópia dos dados (o plano gratuito não inclui backup diário).
-3. No SQL Editor, rode `supabase/atualizacao-nass-os.sql` uma única vez. Ele junta as nove migrações na ordem certa, ativa o pg_cron (fila de respostas a cada minuto) e, se algo falhar, não aplica nada.
+3. No SQL Editor, rode `supabase/atualizacao-nass-os.sql` uma única vez. Ele junta as dez migrações na ordem certa, ativa o pg_cron (fila de respostas a cada minuto) e, se algo falhar, não aplica nada.
 4. Confira que o site atual e um link `/f/...` continuam abrindo: a atualização do banco não depende do código novo.
 5. Publique o código (`main`).
 6. Confira um link `/f/...` e o login. Só então rode `20261227000000_close_public_form_listing.sql`.
