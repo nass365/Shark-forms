@@ -46,12 +46,7 @@
       "name": "nass-homologacao",
       "runtimeExecutable": "node",
       "runtimeArgs": [
-        "--use-system-ca",
-        "--env-file=.env.homologacao.local",
-        "node_modules/next/dist/bin/next",
-        "dev",
-        "--port",
-        "3200"
+        "scripts/dev-homologacao.mjs"
       ],
       "port": 3200
     }
