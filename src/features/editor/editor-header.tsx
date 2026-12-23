@@ -227,7 +227,7 @@ export function EditorHeader({
           <Eye /> <span className="hidden sm:inline">Visualizar</span>
         </Button>
 
-        <Popover open={issuesOpen} onOpenChange={setIssuesOpen}>
+        <Popover open={issuesOpen && issues.length > 0} onOpenChange={setIssuesOpen}>
           <PopoverTrigger
             render={
               <Button

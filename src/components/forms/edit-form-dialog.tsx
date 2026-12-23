@@ -110,7 +110,7 @@ export function EditFormDialog({
             <Field data-invalid={!!errors.metaPixelId}>
               <FieldLabel htmlFor={`pixel-${form.id}`}>Meta Pixel ID</FieldLabel>
               <Input id={`pixel-${form.id}`} inputMode="numeric" placeholder="Opcional" {...rhf.register("metaPixelId")} />
-              <FieldDescription>O disparo dos eventos será ativado na etapa da página pública.</FieldDescription>
+              <FieldDescription>Para enviar os eventos, ative o rastreamento na aba Rastreamento do editor.</FieldDescription>
               <FieldError errors={[errors.metaPixelId]} />
             </Field>
           </FieldGroup>

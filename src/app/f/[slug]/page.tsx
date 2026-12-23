@@ -13,8 +13,7 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
 type Params = Promise<{ slug: string }>;
 
 /**
- * Página pública. Consulta com a chave pública (anon) e sem sessão: o RLS só
- * libera formulários publicados e apenas as colunas de publicação.
+ * Página pública, montada no servidor: só formulários publicados, um link por vez.
  * É a ÚNICA página que pode carregar o Meta Pixel.
  */
 export default function PublicFormPage({ params }: { params: Params }) {
@@ -32,12 +31,14 @@ async function PublicFormData({ params }: { params: Params }) {
   // Lido no servidor: o banco não permite que o público liste formulários.
   // Só as colunas da versão publicada, e só deste link.
   const supabase = createAdminClient();
-  const { data: form } = await supabase
+  const { data: form, error } = await supabase
     .from("forms")
     .select("id, slug, title, published_schema, published_design_settings, meta_pixel_id, tracking_settings")
     .eq("slug", slug)
     .eq("status", "published")
     .maybeSingle();
+  // Falha do banco não é "formulário inexistente": precisa aparecer nos registros.
+  if (error) throw new Error(`[form] falha ao carregar "${slug}": ${error.message}`);
   if (!form) notFound();
 
   const schema = parseFormSchema(form.published_schema);
