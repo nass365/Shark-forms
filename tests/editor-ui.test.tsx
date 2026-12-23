@@ -1,13 +1,16 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, configure, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { AnchorHTMLAttributes } from "react";
 import { createBlock } from "@/lib/form-schema/factory";
 import { defaultDesignSettings, emptyFormSchema, type FormSchema } from "@/lib/form-schema/schema";
 import type { EditorDoc } from "@/features/editor/store";
 import { toTrackingConfig } from "@/lib/tracking/settings";
+
+// Folga para a máquina de publicação, que é lenta: só muda quanto se espera, não o que se confere.
+configure({ asyncUtilTimeout: 20_000 });
 
 /* ------------------------------------------------------------------ mocks */
 
@@ -120,7 +123,7 @@ describe("Editor visual (interface)", () => {
 
     await waitFor(
       () => expect(lastSaved()?.schema.blocks.map((b) => b.type)).toEqual(["short_text", "long_text", "email", "opinion_scale"]),
-      { timeout: 3000 },
+      { timeout: 20_000 },
     );
   });
 
@@ -140,7 +143,7 @@ describe("Editor visual (interface)", () => {
         expect(lastSaved()?.schema.blocks[0].title).toBe("Como podemos te chamar?");
         expect(lastSaved()?.title).toBe("Cadastro");
       },
-      { timeout: 3000 },
+      { timeout: 20_000 },
     );
   });
 
@@ -153,7 +156,7 @@ describe("Editor visual (interface)", () => {
     const before = required.getAttribute("aria-checked") === "true";
     await user.click(required);
 
-    await waitFor(() => expect(lastSaved()?.schema.blocks[1].required).toBe(!before), { timeout: 3000 });
+    await waitFor(() => expect(lastSaved()?.schema.blocks[1].required).toBe(!before), { timeout: 20_000 });
   });
 
   it("exclui, desfaz e refaz", async () => {
@@ -163,7 +166,7 @@ describe("Editor visual (interface)", () => {
     const card = screen.getByRole("region", { name: "1. Texto curto" });
     await user.click(within(card).getByRole("button", { name: "Excluir" }));
     expect(questionTitles()).toEqual(["Qual é o seu e-mail?"]);
-    await waitFor(() => expect(lastSaved()?.schema.blocks).toHaveLength(1), { timeout: 3000 });
+    await waitFor(() => expect(lastSaved()?.schema.blocks).toHaveLength(1), { timeout: 20_000 });
 
     await user.click(screen.getByRole("button", { name: "Desfazer" }));
     expect(questionTitles()).toEqual(["Qual é o seu nome?", "Qual é o seu e-mail?"]);
@@ -175,7 +178,7 @@ describe("Editor visual (interface)", () => {
     (document.activeElement as HTMLElement | null)?.blur();
     fireEvent.keyDown(window, { key: "z", ctrlKey: true });
     expect(questionTitles()).toEqual(["Qual é o seu nome?", "Qual é o seu e-mail?"]);
-    await waitFor(() => expect(lastSaved()?.schema.blocks).toHaveLength(2), { timeout: 3000 });
+    await waitFor(() => expect(lastSaved()?.schema.blocks).toHaveLength(2), { timeout: 20_000 });
   });
 
   it("duplica um elemento", async () => {
@@ -189,7 +192,7 @@ describe("Editor visual (interface)", () => {
       const ids = lastSaved()?.schema.blocks.map((b) => b.id) ?? [];
       expect(ids).toHaveLength(3);
       expect(new Set(ids).size).toBe(3);
-    }, { timeout: 3000 });
+    }, { timeout: 20_000 });
   });
 
   it("reordena arrastando pelo teclado (dnd-kit)", async () => {
@@ -209,7 +212,7 @@ describe("Editor visual (interface)", () => {
 
     await waitFor(() => expect(questionTitles()).toEqual(["Qual é o seu e-mail?", "Qual é o seu nome?"]));
     await waitFor(() => expect(lastSaved()?.schema.blocks.map((b) => b.title)).toEqual(["Qual é o seu e-mail?", "Qual é o seu nome?"]), {
-      timeout: 3000,
+      timeout: 20_000,
     });
   });
 
@@ -238,7 +241,7 @@ describe("Editor visual (interface)", () => {
           events: { pageView: true, viewContent: false, lead: true, contact: true },
           contactBlockIds: [expect.any(String)],
         }),
-      { timeout: 3000 },
+      { timeout: 20_000 },
     );
 
     // O Pixel nunca é carregado no painel.

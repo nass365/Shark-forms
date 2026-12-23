@@ -53,6 +53,13 @@ async function connect() {
   return { owner, auth };
 }
 const accountOf = async (metaId: string) => (await db.query<{ id: string; connection_id: string; client_id: string | null; available: boolean }>("select * from ad_accounts where meta_account_id = $1", [metaId])).rows[0];
+/** A tela consulta em paralelo: ao falhar a primeira, as outras ainda podem estar a caminho. */
+const requestsSettled = async () => {
+  for (let last = -1; last !== meta.state.requests.length; ) {
+    last = meta.state.requests.length;
+    await new Promise((r) => setTimeout(r, 300));
+  }
+};
 const clearCache = () => db.query("delete from meta_cache");
 
 beforeAll(async () => {
@@ -211,6 +218,7 @@ describe("campanhas e métricas", () => {
     meta.state.failWith = { status: 400, code: 190 };
     await expect(getAdsView(a, { period: "7d" })).rejects.toMatchObject({ kind: "expired" });
     expect((await db.query<{ status: string }>("select status from meta_connections")).rows[0].status).toBe("expired");
+    await requestsSettled();
     const before = meta.state.requests.length;
     await expect(getAdsView(a, { period: "7d" })).rejects.toMatchObject({ kind: "expired" });
     expect(meta.state.requests.length).toBe(before);
