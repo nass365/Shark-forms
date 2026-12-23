@@ -58,7 +58,20 @@ Confirme também que **Allow new users to sign up** está desativado.
 2. Atualize `NEXT_PUBLIC_SITE_URL`, a **Site URL** e as **Redirect URLs** do Supabase para o novo domínio e faça Redeploy.
 3. Republicar formulários não é necessário: os links usam `/f/<slug>` no domínio configurado.
 
-## 5. Conferência após o deploy
+## 5. Atualização com o CRM (NASS OS)
+
+A ordem importa: fora dela, os links `/f/...` podem parar.
+
+1. **Homologação primeiro:** repita os passos abaixo num segundo projeto Supabase gratuito.
+2. Exporte uma cópia dos dados (o plano gratuito não inclui backup diário).
+3. Ative a extensão **pg_cron** em Database → Extensions (processa a fila de respostas a cada minuto).
+4. No SQL Editor, rode nesta ordem: `20261224000000_rate_limits.sql`, `20261225000000_nass_core.sql` e `20261226000000_crm.sql`. O site atual continua funcionando.
+5. Publique o código (`main`).
+6. Confira um link `/f/...` e o login. Só então rode `20261227000000_close_public_form_listing.sql`.
+
+Para experimentar sem tocar em nada real: `npm run dev:local` (http://localhost:3100, contas em `scripts/local-supabase/seed.mjs`).
+
+## 6. Conferência após o deploy
 
 - `https://SEU-DOMINIO/dashboard` sem login → redireciona para `/login`.
 - Login com a conta administradora → dashboard; outra conta → "sem permissão".

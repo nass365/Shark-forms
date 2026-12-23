@@ -25,7 +25,7 @@ Data: 23/12/2026. Base: Shark Forms em `main` (`a25c6e1`).
 | Execução após a resposta | `after()` do Next | Reutilizar para velocidade, com a fila como garantia |
 | Envio para a Meta | `src/lib/tracking/capi.ts` | Reutilizar o envio; o token sai da variável de ambiente |
 | Fila e repetição | Não existe | Supabase Queues (extensão do Postgres) |
-| Tarefa agendada | Não existe | Vercel Cron, uma vez por minuto (exige plano Pro) |
+| Tarefa agendada | Não existe | `pg_cron`, dentro do Supabase (gratuito), uma vez por minuto |
 | Segredos por cliente | Não existe (só variável de ambiente) | Supabase Vault |
 | Limite de requisições | Em memória, por instância | Contador no Postgres; Redis só se o volume exigir |
 | Modelo de IA | Não existe | Um adaptador único. O fornecedor é escolhido na etapa 4, com teste comparativo |
@@ -243,22 +243,26 @@ Tokens ficam no Vault. A tabela `integrations` guarda só a referência, o statu
 
 - **Três ambientes**: local, homologação e produção, com projetos Supabase separados. Hoje as variáveis da Vercel foram cadastradas para Production **e** Preview, então uma prévia usa o banco real. Isso precisa ser separado primeiro.
 - **Fluxo**: branch → testes automáticos → prévia com o banco de homologação → `main` → produção.
-- **Migrações** versionadas pela CLI do Supabase, não mais coladas no Editor SQL. Primeiro acrescentar, depois trocar, por último remover.
+- **Migrações** versionadas em `supabase/migrations` e testadas num Postgres em memória (PGlite) antes de ir para o banco real. Primeiro acrescentar, depois trocar, por último remover.
 - **Teste de isolamento obrigatório**: dois clientes de teste, e para cada tabela o cliente A tenta ler e alterar dados do B. Se A conseguir acessar qualquer dado de B, o deploy é bloqueado.
 - **Liberação por cliente**: cada módulo é ligado primeiro para a NASS, depois para um cliente, depois para todos.
 - **Volta atrás**: reverter o deploy na Vercel, sem reverter o banco, porque a migração anterior continua compatível.
 
 ### Custos fixos
 
-- **Vercel Pro**: necessário. O plano Hobby é só para uso pessoal e não comercial, e limita o cron a uma vez por dia. O sistema já é usado comercialmente.
-- **Supabase Pro**: a partir de US$ 25/mês. Não pausa por inatividade e tem backup diário por 7 dias. Homologação é um projeto a mais.
-- **Variáveis**: mensagens do WhatsApp e uso de IA, por cliente.
+Decisão de 23/12/2026: **custo zero, sem assinaturas**. O que isso implica:
+
+- **Vercel Hobby**: os [termos](https://vercel.com/docs/limits/fair-use-guidelines) permitem só uso pessoal e não comercial. Usar numa agência contraria essa regra, e a Vercel pode suspender o projeto. Risco aceito ou não pelo dono; o código não depende de nada exclusivo da Vercel.
+- **Supabase Free**: [pausa com pouca atividade por 1 semana](https://supabase.com/docs/guides/platform/free-project-pausing), 500 MB de banco, dois projetos ativos (produção e homologação) e sem backup diário incluído. Exportar os dados periodicamente.
+- **Fila**: `pg_cron` no próprio banco, em vez do cron da Vercel.
+- **Testes**: PGlite e GitHub Actions, sem conta paga.
+- **Quando houver WhatsApp e IA (etapa 4)**: esses serviços cobram por uso; reavaliar antes de começar.
 
 ## 14. Etapas
 
 | Etapa | Entrega | Pronto quando |
 |---|---|---|
-| **0. Base** | Planos pagos, homologação, CI, migrações pela CLI, limite de requisições no banco, `FORM_TOKEN_SECRET` | Uma prévia não alcança o banco de produção |
+| **0. Base** | Homologação, CI, migrações testadas, limite de requisições no banco, `FORM_TOKEN_SECRET` | Uma prévia não alcança o banco de produção |
 | **1. Clientes e permissões** | `clients`, papéis, convites, recuperação de senha, auditoria, `client_id` no Shark Forms | Teste de isolamento passa e os links `/f/` atuais seguem funcionando |
 | **2. Eventos e CRM** | Fila, `form_versions`, leads, funil, webhooks de saída | Uma resposta vira lead mesmo com uma falha no meio |
 | **3. Campanhas (leitura)** | Contas, métricas, custo por lead qualificado | Os números batem com o Gerenciador de Anúncios |

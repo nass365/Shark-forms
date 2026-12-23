@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useTransition } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { updateFormDetails } from "@/actions/forms";
 import type { FormListItem } from "@/lib/data";
 import { formDetailsSchema, type FormDetailsInput } from "@/lib/validation/forms";
+import { OptionSelect } from "@/modules/core/components/form-kit";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
@@ -20,10 +21,12 @@ import { Spinner } from "@/components/ui/spinner";
  */
 export function EditFormDialog({
   form,
+  clients,
   open,
   onOpenChange,
 }: {
   form: FormListItem;
+  clients: { value: string; label: string }[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -33,6 +36,7 @@ export function EditFormDialog({
     description: form.description ?? "",
     slug: form.slug,
     metaPixelId: form.metaPixelId ?? "",
+    clientId: form.clientId,
   };
 
   const rhf = useForm<FormDetailsInput>({ resolver: zodResolver(formDetailsSchema), defaultValues: defaults });
@@ -75,6 +79,16 @@ export function EditFormDialog({
               <FieldLabel htmlFor={`desc-${form.id}`}>Descrição</FieldLabel>
               <Textarea id={`desc-${form.id}`} rows={3} {...rhf.register("description")} />
               <FieldError errors={[errors.description]} />
+            </Field>
+            <Field data-invalid={!!errors.clientId}>
+              <FieldLabel htmlFor={`client-${form.id}`}>Cliente</FieldLabel>
+              <Controller
+                control={rhf.control}
+                name="clientId"
+                render={({ field }) => <OptionSelect id={`client-${form.id}`} items={clients} value={field.value ?? form.clientId} onChange={field.onChange} />}
+              />
+              <FieldDescription>As respostas viram leads no CRM deste cliente.</FieldDescription>
+              <FieldError errors={[errors.clientId]} />
             </Field>
             <Field data-invalid={!!errors.slug}>
               <FieldLabel htmlFor={`slug-${form.id}`}>Link público</FieldLabel>

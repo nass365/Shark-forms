@@ -14,6 +14,7 @@ import type { FormStatus, Json, ResponseStatus } from "@/types/database";
 
 export type FormListItem = {
   id: string;
+  clientId: string;
   title: string;
   slug: string;
   description: string | null;
@@ -38,11 +39,12 @@ export async function listForms(): Promise<FormListItem[]> {
   const { supabase } = await requireAdmin();
   const { data, error } = await supabase
     .from("forms")
-    .select("id, title, slug, description, status, meta_pixel_id, schema, published_at, updated_at, created_at, responses(count)")
+    .select("id, client_id, title, slug, description, status, meta_pixel_id, schema, published_at, updated_at, created_at, responses(count)")
     .order("updated_at", { ascending: false });
   if (error) throw error;
   return data.map((f) => ({
     id: f.id,
+    clientId: f.client_id,
     title: f.title,
     slug: f.slug,
     description: f.description,

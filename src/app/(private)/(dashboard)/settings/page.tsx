@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/app/page-header";
 import { ChangePasswordForm } from "@/components/settings/change-password-form";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { requireAdmin } from "@/lib/auth";
+import { requireMember } from "@/lib/auth";
 import { getConfiguredSiteUrl, getPublicSupabaseEnv } from "@/lib/env";
 import { getSecretKey } from "@/lib/supabase/admin";
 
@@ -23,7 +23,7 @@ export default function SettingsPage() {
 }
 
 async function SettingsContent() {
-  const { user, supabase } = await requireAdmin();
+  const { user, supabase, isAgency } = await requireMember();
 
   const env = getPublicSupabaseEnv();
   const hasSecret = getSecretKey() !== null;
@@ -45,7 +45,7 @@ async function SettingsContent() {
       <Card>
         <CardHeader>
           <CardTitle>Conta</CardTitle>
-          <CardDescription>Única conta autorizada a administrar o painel.</CardDescription>
+          <CardDescription>Seus dados de acesso.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           <div>
@@ -56,7 +56,7 @@ async function SettingsContent() {
         </CardContent>
       </Card>
 
-      <Card>
+      {isAgency ? (<Card>
         <CardHeader>
           <CardTitle>Integração</CardTitle>
           <CardDescription>Verificação feita agora, no servidor.</CardDescription>
@@ -78,7 +78,7 @@ async function SettingsContent() {
             ))}
           </ul>
         </CardContent>
-      </Card>
+      </Card>) : null}
     </div>
   );
 }

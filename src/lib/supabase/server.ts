@@ -1,6 +1,6 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
-import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { getPublicSupabaseEnv } from "@/lib/env";
 import type { Database } from "@/types/database";
@@ -19,6 +19,8 @@ function requireEnv() {
 export async function createClient() {
   // cookies() primeiro: marca a leitura como dinâmica antes de qualquer verificação.
   const cookieStore = await cookies();
+  // O cliente compara a validade da sessão com o relógio: isso não pode ser pré-renderizado.
+  await io();
   const { url, key } = requireEnv();
 
   return createServerClient<Database>(url, key, {
@@ -34,16 +36,5 @@ export async function createClient() {
         }
       },
     },
-  });
-}
-
-/**
- * Cliente anônimo, sem cookies. Usado pela página pública: enxerga somente
- * o que a política RLS de leitura pública permite.
- */
-export function createAnonClient() {
-  const { url, key } = requireEnv();
-  return createSupabaseClient<Database>(url, key, {
-    auth: { persistSession: false, autoRefreshToken: false },
   });
 }

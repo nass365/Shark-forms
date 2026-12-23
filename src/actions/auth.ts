@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { assertAdmin } from "@/lib/auth";
+import { assertMember } from "@/lib/auth";
 
 const signInSchema = z.object({
   email: z.string().trim().email("E-mail inválido"),
@@ -24,8 +24,8 @@ export async function signIn(input: { email: string; password: string; next?: st
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) return { error: "E-mail ou senha incorretos." };
 
-  const { data: isAdmin } = await supabase.rpc("is_admin");
-  if (!isAdmin) {
+  const { data: access } = await supabase.rpc("my_access");
+  if (!access?.length) {
     await supabase.auth.signOut();
     return { error: "Esta conta não tem permissão para acessar o painel." };
   }
@@ -50,7 +50,7 @@ export async function changePassword(input: unknown): Promise<{ ok: boolean; err
   const parsed = passwordSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Dados inválidos" };
   try {
-    const { supabase } = await assertAdmin();
+    const { supabase } = await assertMember();
     const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
     if (error) return { ok: false, error: error.message };
     return { ok: true };

@@ -6,7 +6,9 @@
 
 **Abordagem:** um segundo projeto Supabase (homologação) atende às prévias da Vercel e ao computador local. O build da prévia falha se apontar para produção. As migrações passam para a CLI do Supabase e o limite de requisições vai para o Postgres, com a versão em memória como reserva.
 
-**Tecnologias:** as atuais, mais a CLI do Supabase (dependência de desenvolvimento), GitHub Actions e pgTAP.
+> **Atualização de 23/12/2026, custo zero:** nenhum plano pago. P1 e P2 foram cancelados. No lugar da CLI do Supabase e do pgTAP, as migrações são testadas com PGlite (`tests/db/`). As Tarefas 3, 4 e 5 (código) estão prontas; as que dependem do projeto de homologação e da produção continuam abertas.
+
+**Tecnologias:** as atuais, mais GitHub Actions e PGlite (dependência de desenvolvimento).
 
 **Especificação:** [arquitetura.md](arquitetura.md), seções 9, 13 e 14.
 
@@ -32,12 +34,11 @@
 
 ## Preparação: só você pode fazer
 
-- [ ] **P1.** Vercel: assinar o plano **Pro** no time do projeto.
-- [ ] **P2.** Supabase: assinar o plano **Pro** na organização do projeto atual.
-- [ ] **P3.** Supabase: criar o projeto `nass-os-homologacao`, região São Paulo. Sugestão: em outra organização, no plano gratuito. Ele pode pausar sem afetar clientes. Dentro da organização Pro, um projeto a mais é cobrado à parte.
+- ~~**P1.** Vercel Pro~~ e ~~**P2.** Supabase Pro~~: cancelados (custo zero).
+- [ ] **P3.** Supabase: criar o projeto `nass-os-homologacao`, região São Paulo. No plano gratuito, que permite dois projetos ativos.
 - [ ] **P4.** Meta: iniciar a **Verificação da Empresa**. O prazo não depende de nós e a Etapa 3 precisa dela.
 
-P1 e P2 geram cobrança: confira os valores na tela antes de confirmar. P3 é necessário para as Tarefas 1 e 2. P4 não bloqueia nada nesta etapa.
+P3 é necessário para as Tarefas 1 e 2. P4 não bloqueia nada nesta etapa.
 
 ---
 

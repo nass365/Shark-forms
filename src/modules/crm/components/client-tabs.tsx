@@ -1,0 +1,29 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { cn } from "@/lib/utils";
+
+const TABS = [
+  { path: "pipeline", label: "Funil" },
+  { path: "leads", label: "Lista" },
+  { path: "agenda", label: "Agenda" },
+  { path: "relatorios", label: "Relatórios" },
+];
+
+export function ClientTabs({ slug }: { slug: string }) {
+  const pathname = usePathname();
+  return (
+    <nav aria-label="Seções do CRM" className="-mb-px flex gap-1 overflow-x-auto">
+      {TABS.map((tab) => {
+        const href = `/c/${slug}/${tab.path}`;
+        const active = pathname === href || pathname.startsWith(`${href}/`);
+        return (
+          <Link key={tab.path} href={href} aria-current={active ? "page" : undefined} className={cn("border-b-2 px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors", active ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}>
+            {tab.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}

@@ -1,12 +1,13 @@
 import { LogOut } from "lucide-react";
-import { requireAdmin } from "@/lib/auth";
+import { requireMember } from "@/lib/auth";
+import { ROLE_LABELS } from "@/modules/core/labels";
 import { signOut } from "@/actions/auth";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarMenuSkeleton } from "@/components/ui/sidebar";
 
 /** Lê a sessão: precisa ficar dentro de <Suspense>. */
 export async function UserMenu() {
-  const { user } = await requireAdmin();
-  const email = user.email ?? "Administrador";
+  const { user, access } = await requireMember();
+  const email = user.email ?? "Conta";
   const initial = email.charAt(0).toUpperCase();
 
   return (
@@ -18,7 +19,7 @@ export async function UserMenu() {
           </div>
           <div className="grid min-w-0 flex-1 leading-tight">
             <span className="truncate text-sm font-medium">{email}</span>
-            <span className="text-xs text-muted-foreground">Administrador</span>
+            <span className="text-xs text-muted-foreground">{ROLE_LABELS[access[0].role]}</span>
           </div>
         </div>
       </SidebarMenuItem>

@@ -51,7 +51,9 @@ function publicUrl(slug: string, siteUrl: string | null) {
   return `${base}/f/${slug}`;
 }
 
-export function FormsList({ forms, siteUrl }: { forms: FormListItem[]; siteUrl: string | null }) {
+type ClientOption = { value: string; label: string };
+
+export function FormsList({ forms, siteUrl, clients }: { forms: FormListItem[]; siteUrl: string | null; clients: ClientOption[] }) {
   if (forms.length === 0) {
     return (
       <Empty className="border border-dashed bg-card py-16">
@@ -84,7 +86,7 @@ export function FormsList({ forms, siteUrl }: { forms: FormListItem[]; siteUrl: 
             exit={{ opacity: 0, scale: 0.97 }}
             transition={{ duration: 0.18 }}
           >
-            <FormCard form={form} siteUrl={siteUrl} />
+            <FormCard form={form} siteUrl={siteUrl} clients={clients} />
           </motion.div>
         ))}
       </AnimatePresence>
@@ -92,7 +94,7 @@ export function FormsList({ forms, siteUrl }: { forms: FormListItem[]; siteUrl: 
   );
 }
 
-function FormCard({ form, siteUrl }: { form: FormListItem; siteUrl: string | null }) {
+function FormCard({ form, siteUrl, clients }: { form: FormListItem; siteUrl: string | null; clients: ClientOption[] }) {
   const [pending, startTransition] = useTransition();
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -209,7 +211,7 @@ function FormCard({ form, siteUrl }: { form: FormListItem; siteUrl: string | nul
         </CardFooter>
       </Card>
 
-      <EditFormDialog form={form} open={editOpen} onOpenChange={setEditOpen} />
+      <EditFormDialog form={form} clients={clients} open={editOpen} onOpenChange={setEditOpen} />
 
       <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <AlertDialogContent>

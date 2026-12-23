@@ -14,6 +14,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // Em desenvolvimento o Next escreve os argumentos das Server Actions no terminal: o login mostraria a senha.
+  logging: { serverFunctions: false },
   turbopack: {
     rules: {
       "*.css": {

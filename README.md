@@ -40,6 +40,7 @@ A página **Configurações** do painel mostra se a integração está correta.
 | Comando | O que faz |
 |---|---|
 | `npm run dev` | Servidor de desenvolvimento |
+| `npm run dev:local` | App com banco de testes em memória, sem conta nem internet |
 | `npm run build` | Build de produção |
 | `npm test` | Testes unitários (Vitest) |
 | `npm run lint` | ESLint |

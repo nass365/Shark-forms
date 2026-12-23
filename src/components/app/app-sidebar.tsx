@@ -3,7 +3,7 @@
 import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FileText, LayoutDashboard, LayoutTemplate, MessageSquareText, Settings } from "lucide-react";
+import { Building2, FileText, Handshake, LayoutDashboard, LayoutTemplate, MessageSquareText, ScrollText, Settings, UsersRound } from "lucide-react";
 import { SharkIcon } from "@/components/brand/logo";
 import {
   Sidebar,
@@ -19,19 +19,27 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar";
 
-const NAV = [
-  { href: "/dashboard", label: "Visão geral", icon: LayoutDashboard },
-  { href: "/forms", label: "Meus formulários", icon: FileText },
-  { href: "/templates", label: "Modelos", icon: LayoutTemplate },
-  { href: "/responses", label: "Respostas", icon: MessageSquareText },
-] as const;
+const ICONS = {
+  overview: LayoutDashboard,
+  forms: FileText,
+  templates: LayoutTemplate,
+  responses: MessageSquareText,
+  commercial: Handshake,
+  clients: Building2,
+  team: UsersRound,
+  audit: ScrollText,
+  settings: Settings,
+};
 
-type NavItem = { href: string; label: string; icon: (typeof NAV)[number]["icon"] | typeof Settings };
+/** `match`: prefixo que marca o item como ativo, quando difere do href. */
+export type NavItem = { href: string; label: string; icon: keyof typeof ICONS; match?: string };
+export type NavGroup = { label: string; items: NavItem[] };
 
 function NavButton({ item, active }: { item: NavItem; active: boolean }) {
+  const Icon = ICONS[item.icon];
   return (
     <SidebarMenuButton isActive={active} tooltip={item.label} render={<Link href={item.href} />}>
-      <item.icon />
+      <Icon />
       <span>{item.label}</span>
     </SidebarMenuButton>
   );
@@ -40,7 +48,8 @@ function NavButton({ item, active }: { item: NavItem; active: boolean }) {
 /** Lê a URL atual (dado de runtime): fica em <Suspense> para não bloquear rotas dinâmicas. */
 function ActiveNavButton({ item }: { item: NavItem }) {
   const pathname = usePathname();
-  return <NavButton item={item} active={pathname === item.href || pathname.startsWith(`${item.href}/`)} />;
+  const base = item.match ?? item.href;
+  return <NavButton item={item} active={pathname === base || pathname.startsWith(`${base}/`)} />;
 }
 
 function NavEntry({ item }: { item: NavItem }) {
@@ -53,9 +62,24 @@ function NavEntry({ item }: { item: NavItem }) {
   );
 }
 
-const SETTINGS: NavItem = { href: "/settings", label: "Configurações", icon: Settings };
+const SETTINGS: NavItem = { href: "/settings", label: "Configurações", icon: "settings" };
 
-export function AppSidebar({ footer }: { footer: ReactNode }) {
+export function AppNav({ groups }: { groups: NavGroup[] }) {
+  return groups.map((group) => (
+    <SidebarGroup key={group.label}>
+      <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+      <SidebarGroupContent>
+        <SidebarMenu>
+          {group.items.map((item) => (
+            <NavEntry key={item.href} item={item} />
+          ))}
+        </SidebarMenu>
+      </SidebarGroupContent>
+    </SidebarGroup>
+  ));
+}
+
+export function AppSidebar({ nav, footer }: { nav: ReactNode; footer: ReactNode }) {
   return (
     <Sidebar collapsible="icon" variant="inset">
       <SidebarHeader>
@@ -75,16 +99,7 @@ export function AppSidebar({ footer }: { footer: ReactNode }) {
       </SidebarHeader>
 
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel>Painel</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {NAV.map((item) => (
-                <NavEntry key={item.href} item={item} />
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        {nav}
 
         <SidebarGroup className="mt-auto">
           <SidebarGroupContent>

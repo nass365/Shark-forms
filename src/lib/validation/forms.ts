@@ -16,6 +16,8 @@ export const formDetailsSchema = z.object({
     .string()
     .trim()
     .regex(/^$|^[0-9]{5,20}$/, "O Pixel ID contém apenas números (5 a 20 dígitos)"),
+  /** Cliente dono do formulário: define em qual CRM as respostas entram. */
+  clientId: z.uuid("Escolha o cliente").optional(),
 });
 
 export type FormDetailsInput = z.infer<typeof formDetailsSchema>;

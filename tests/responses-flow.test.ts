@@ -137,6 +137,8 @@ vi.mock("@/lib/public-api", async (importOriginal) => {
   };
 });
 
+const processIntake = vi.fn();
+vi.mock("@/modules/crm/intake", () => ({ processIntakeAfterResponse: () => processIntake() }));
 vi.mock("@/lib/rate-limit", () => ({ rateLimit: async () => true }));
 
 const { POST } = await import("@/app/api/public/forms/[slug]/responses/route");

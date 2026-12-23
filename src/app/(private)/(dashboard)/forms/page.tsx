@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/app/page-header";
 import { CreateFormButton } from "@/components/forms/create-form-dialog";
 import { FormsList } from "@/components/forms/forms-list";
 import { Skeleton } from "@/components/ui/skeleton";
+import { requireAgency } from "@/lib/auth";
 import { listForms } from "@/lib/data";
 import { getConfiguredSiteUrl } from "@/lib/env";
 
@@ -25,8 +26,9 @@ export default function FormsPage() {
 }
 
 async function FormsData() {
-  const forms = await listForms();
-  return <FormsList forms={forms} siteUrl={getConfiguredSiteUrl()} />;
+  const [forms, { access }] = await Promise.all([listForms(), requireAgency()]);
+  const clients = access.map((c) => ({ value: c.clientId, label: c.kind === "agency" ? `${c.name} (comercial)` : c.name }));
+  return <FormsList forms={forms} siteUrl={getConfiguredSiteUrl()} clients={clients} />;
 }
 
 function FormsSkeleton() {

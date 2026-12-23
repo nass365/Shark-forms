@@ -2,16 +2,44 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "nass-local",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev:local"
+      ],
+      "port": 3100
+    },
+    {
+      "name": "nass-local-prod",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev:local",
+        "--",
+        "--start"
+      ],
+      "port": 3100
+    },
+    {
       "name": "next-dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
       "port": 3000
     },
     {
       "name": "next-prod",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "start"],
-      "env": { "NODE_OPTIONS": "--use-system-ca" },
+      "runtimeArgs": [
+        "run",
+        "start"
+      ],
+      "env": {
+        "NODE_OPTIONS": "--use-system-ca"
+      },
       "port": 3000
     }
   ]

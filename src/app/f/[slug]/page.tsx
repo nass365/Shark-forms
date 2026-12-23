@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { createAnonClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { isValidSlug } from "@/lib/slug";
 import { parseDesignSettings, parseFormSchema } from "@/lib/form-schema/schema";
 import { issueFormToken } from "@/lib/form-token";
@@ -29,7 +29,9 @@ async function PublicFormData({ params }: { params: Params }) {
   const { slug } = await params;
   if (!isValidSlug(slug)) notFound();
 
-  const supabase = createAnonClient();
+  // Lido no servidor: o banco não permite que o público liste formulários.
+  // Só as colunas da versão publicada, e só deste link.
+  const supabase = createAdminClient();
   const { data: form } = await supabase
     .from("forms")
     .select("id, slug, title, published_schema, published_design_settings, meta_pixel_id, tracking_settings")

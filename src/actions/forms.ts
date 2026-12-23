@@ -66,13 +66,16 @@ export async function updateFormDetails(id: string, input: unknown): Promise<Act
     const parsed = formDetailsSchema.safeParse(input);
     if (!parsed.success) return { ok: false, error: "Dados inválidos", fieldErrors: parsed.error.flatten().fieldErrors };
     const { supabase } = await assertAdmin();
-    const { title, description, slug, metaPixelId } = parsed.data;
+    const { title, description, slug, metaPixelId, clientId } = parsed.data;
 
     const { error, count } = await supabase
       .from("forms")
-      .update({ title, description: description || null, slug, meta_pixel_id: metaPixelId || null }, { count: "exact" })
+      .update({ title, description: description || null, slug, meta_pixel_id: metaPixelId || null, ...(clientId ? { client_id: clientId } : {}) }, { count: "exact" })
       .eq("id", id);
     if (error) {
+      if (error.code === "23503") {
+        return { ok: false, error: "Este formulário já gerou leads e não pode mudar de cliente. Duplique-o para usar em outro." };
+      }
       if (error.code === UNIQUE_VIOLATION) {
         return { ok: false, error: "Este link já está em uso", fieldErrors: { slug: ["Este link já está em uso"] } };
       }
@@ -93,7 +96,7 @@ export async function duplicateForm(id: string): Promise<ActionResult<{ id: stri
     const { supabase } = await assertAdmin();
     const { data: source, error: readError } = await supabase
       .from("forms")
-      .select("title, description, slug, schema, design_settings, meta_pixel_id, tracking_settings")
+      .select("client_id, title, description, slug, schema, design_settings, meta_pixel_id, tracking_settings")
       .eq("id", id)
       .maybeSingle();
     if (readError) throw readError;
@@ -104,6 +107,7 @@ export async function duplicateForm(id: string): Promise<ActionResult<{ id: stri
       const { data, error } = await supabase
         .from("forms")
         .insert({
+          client_id: source.client_id,
           title,
           description: source.description,
           slug: withSuffix(source.slug),

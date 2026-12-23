@@ -29,7 +29,7 @@ export default function LoginPage() {
     <Card>
       <CardHeader>
         <CardTitle>Entrar</CardTitle>
-        <CardDescription>Acesso restrito à conta administradora.</CardDescription>
+        <CardDescription>Acesso restrito à equipe e aos clientes da agência.</CardDescription>
       </CardHeader>
       <CardContent>
         <Suspense>

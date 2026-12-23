@@ -10,7 +10,7 @@ export default function UnauthorizedPage() {
     <Card>
       <CardHeader>
         <CardTitle>Acesso negado</CardTitle>
-        <CardDescription>Esta conta está autenticada, mas não é a conta administradora do painel.</CardDescription>
+        <CardDescription>Esta conta está autenticada, mas ainda não tem acesso a nenhum cliente. Peça a um administrador da agência.</CardDescription>
       </CardHeader>
       <CardContent>
         <form action={signOut}>

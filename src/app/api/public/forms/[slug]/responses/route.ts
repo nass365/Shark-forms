@@ -8,6 +8,7 @@ import { parseFormSchema } from "@/lib/form-schema/schema";
 import { validateAnswers } from "@/lib/form-schema/answers";
 import { hashIp, MAX_COMPLETIONS_PER_IP_HOUR, MIN_FILL_MS, verifyFormToken } from "@/lib/form-token";
 import { guardSubmission } from "@/lib/submission-guard";
+import { processIntakeAfterResponse } from "@/modules/crm/intake";
 
 const UNIQUE_VIOLATION = "23505";
 
@@ -133,6 +134,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
         if (completing) {
           await recordCompletion(db, form.id, sessionId);
           sendConversions(existing.id);
+          processIntakeAfterResponse();
         }
         return NextResponse.json({ ok: true, id: existing.id });
       }
@@ -153,6 +155,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
         if (completing) {
           await recordCompletion(db, form.id, sessionId);
           sendConversions(data.id);
+          processIntakeAfterResponse();
         }
         return NextResponse.json({ ok: true, id: data.id });
       }
