@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { clientIp, findPublishedForm, jsonError, publicFormUrl, rateLimit, readJson } from "@/lib/public-api";
+import { clientIp, findPublishedForm, jsonError, publicFormUrl, readJson } from "@/lib/public-api";
+import { rateLimit } from "@/lib/rate-limit";
 import { metaEventPayloadSchema } from "@/lib/validation/public-api";
 import { verifyFormToken } from "@/lib/form-token";
 import { guardSubmission } from "@/lib/submission-guard";
@@ -16,7 +17,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
   const { slug } = await params;
   const ip = clientIp(request);
 
-  if (!rateLimit(`meta:${ip}`, 30, 60_000)) return jsonError(429, "Muitas requisições.");
+  if (!(await rateLimit("meta", ip, 30, 60_000))) return jsonError(429, "Muitas requisições.");
 
   const body = await readJson(request);
   if (!body.ok) return body.response;

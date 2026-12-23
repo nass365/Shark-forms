@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { clientIp, findPublishedForm, jsonError, rateLimit, readJson } from "@/lib/public-api";
+import { clientIp, findPublishedForm, jsonError, readJson } from "@/lib/public-api";
+import { rateLimit } from "@/lib/rate-limit";
 import { eventPayloadSchema } from "@/lib/validation/public-api";
 import { verifyFormToken } from "@/lib/form-token";
 import { guardSubmission } from "@/lib/submission-guard";
@@ -15,7 +16,7 @@ import { guardSubmission } from "@/lib/submission-guard";
 export async function POST(request: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
 
-  if (!rateLimit(`events:${clientIp(request)}`, 120, 60_000)) {
+  if (!(await rateLimit("events", clientIp(request), 120, 60_000))) {
     return jsonError(429, "Muitas requisições. Tente novamente em instantes.");
   }
 

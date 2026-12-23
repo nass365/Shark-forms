@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { nanoid } from "nanoid";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { clientIp, findPublishedForm, jsonError, rateLimit, readJson } from "@/lib/public-api";
+import { clientIp, findPublishedForm, jsonError, readJson } from "@/lib/public-api";
+import { rateLimit } from "@/lib/rate-limit";
 import { formTokenSchema, sessionIdSchema } from "@/lib/validation/public-api";
 import { verifyFormToken } from "@/lib/form-token";
 import { guardSubmission } from "@/lib/submission-guard";
@@ -27,7 +28,7 @@ const payloadSchema = z.object({
 export async function POST(request: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
 
-  if (!rateLimit(`uploads:${clientIp(request)}`, 20, 60_000)) {
+  if (!(await rateLimit("uploads", clientIp(request), 20, 60_000))) {
     return jsonError(429, "Muitos envios. Tente novamente em instantes.");
   }
 

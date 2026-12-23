@@ -1,4 +1,7 @@
 import type { NextConfig } from "next";
+import { assertPreviewIsolated } from "./src/lib/deploy-guard";
+
+assertPreviewIsolated(process.env);
 
 /** Cabeçalhos de segurança aplicados a todas as páginas. */
 const securityHeaders = [

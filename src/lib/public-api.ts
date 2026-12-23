@@ -6,23 +6,6 @@ import { getConfiguredSiteUrl } from "@/lib/env";
 
 const MAX_BODY_BYTES = 128 * 1024;
 
-/** Limitador simples em memória (por instância). Barra abusos básicos. */
-const buckets = new Map<string, { count: number; resetAt: number }>();
-
-export function rateLimit(key: string, limit: number, windowMs: number): boolean {
-  const now = Date.now();
-  const bucket = buckets.get(key);
-  if (!bucket || bucket.resetAt <= now) {
-    buckets.set(key, { count: 1, resetAt: now + windowMs });
-    if (buckets.size > 10_000) {
-      for (const [k, b] of buckets) if (b.resetAt <= now) buckets.delete(k);
-    }
-    return true;
-  }
-  bucket.count += 1;
-  return bucket.count <= limit;
-}
-
 export function clientIp(request: Request): string {
   return (
     // Na Vercel, este cabeçalho é definido pela plataforma e não pode ser forjado pelo cliente.

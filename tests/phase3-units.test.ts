@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { hashIp, issueFormToken, verifyFormToken, TOKEN_MAX_AGE_MS } from "@/lib/form-token";
 import { guardSubmission } from "@/lib/submission-guard";
 import { dateBounds, filtersToSearch, parseResponseFilters } from "@/lib/responses/filters";
@@ -10,6 +10,23 @@ import { formatDateTime } from "@/lib/format";
 const FORM = "11111111-1111-4111-8111-111111111111";
 
 describe("token anti-spam", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("aceita página aberta antes da troca do segredo", () => {
+    const old = issueFormToken(FORM);
+    vi.stubEnv("FORM_TOKEN_SECRET", "segredo-novo");
+    expect(verifyFormToken(FORM, old).ok).toBe(true);
+  });
+
+  it("token novo não depende da chave do Supabase, e outro segredo é recusado", () => {
+    vi.stubEnv("FORM_TOKEN_SECRET", "segredo-novo");
+    const token = issueFormToken(FORM);
+    vi.stubEnv("SUPABASE_SECRET_KEY", "chave-trocada");
+    expect(verifyFormToken(FORM, token).ok).toBe(true);
+    vi.stubEnv("FORM_TOKEN_SECRET", "outro-segredo");
+    expect(verifyFormToken(FORM, token)).toEqual({ ok: false, reason: "invalid" });
+  });
+
   it("aceita token válido e informa a idade", () => {
     const now = 1_800_000_000_000;
     const token = issueFormToken(FORM, now - 5000);

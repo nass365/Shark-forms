@@ -17,14 +17,18 @@ export const MIN_FILL_MS = 2500;
 /** Quantas respostas concluídas um mesmo IP pode enviar a um formulário por hora. */
 export const MAX_COMPLETIONS_PER_IP_HOUR = 10;
 
+/**
+ * Assina com FORM_TOKEN_SECRET. A chave do Supabase só entra enquanto ela não
+ * existir e, na verificação, para aceitar páginas abertas antes da troca.
+ */
 function secret(): string {
-  const value = process.env.FORM_TOKEN_SECRET || getSecretKey();
+  const value = process.env.FORM_TOKEN_SECRET?.trim() || getSecretKey();
   if (!value) throw new Error("Defina SUPABASE_SECRET_KEY (ou FORM_TOKEN_SECRET) em .env.local");
   return value;
 }
 
-function sign(formId: string, issuedAt: number): string {
-  return createHmac("sha256", secret()).update(`${formId}.${issuedAt}`).digest("base64url");
+function sign(formId: string, issuedAt: number, key = secret()): string {
+  return createHmac("sha256", key).update(`${formId}.${issuedAt}`).digest("base64url");
 }
 
 export function issueFormToken(formId: string, now = Date.now()): string {
@@ -39,9 +43,13 @@ export function verifyFormToken(formId: string, token: string | undefined, now =
   const issuedAt = Number(issuedRaw);
   if (!Number.isSafeInteger(issuedAt) || !signature) return { ok: false, reason: "invalid" };
 
-  const expected = Buffer.from(sign(formId, issuedAt));
   const received = Buffer.from(signature);
-  if (expected.length !== received.length || !timingSafeEqual(expected, received)) return { ok: false, reason: "invalid" };
+  const matches = (key: string) => {
+    const expected = Buffer.from(sign(formId, issuedAt, key));
+    return expected.length === received.length && timingSafeEqual(expected, received);
+  };
+  const previous = getSecretKey();
+  if (!matches(secret()) && !(previous && matches(previous))) return { ok: false, reason: "invalid" };
 
   const ageMs = now - issuedAt;
   // Pequena tolerância para relógios ligeiramente adiantados.

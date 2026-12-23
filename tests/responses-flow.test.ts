@@ -133,10 +133,11 @@ vi.mock("@/lib/public-api", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/public-api")>();
   return {
     ...actual,
-    rateLimit: () => true,
     findPublishedForm: async (slug: string) => (slug === "pesquisa" ? { id: FORM_ID, published_schema: schema } : null),
   };
 });
+
+vi.mock("@/lib/rate-limit", () => ({ rateLimit: async () => true }));
 
 const { POST } = await import("@/app/api/public/forms/[slug]/responses/route");
 const { issueFormToken } = await import("@/lib/form-token");
