@@ -13,16 +13,16 @@ export async function MemberNav() {
   if (isAgency) crm.items.push({ href: "/clients", label: "Clientes", icon: "clients" });
   // Atalhos: os clientes ativos (a agência vê os demais em Clientes).
   for (const c of clients.filter((c) => c.status === "active").slice(0, 8)) {
-    crm.items.push({ href: `/c/${c.slug}/pipeline`, match: `/c/${c.slug}`, label: c.name, icon: "clients" });
+    crm.items.push({ href: `/c/${c.slug}`, match: `/c/${c.slug}`, label: c.name, icon: "clients" });
   }
 
-  const groups: NavGroup[] = [crm];
+  const groups: NavGroup[] = isAgency ? [{ label: "NASS OS", items: [{ href: "/dashboard", label: "Painel", icon: "panel" }] }, crm] : [crm];
   if (isAgency) {
     groups.push(
       {
         label: "Formulários",
         items: [
-          { href: "/dashboard", label: "Visão geral", icon: "overview" },
+          { href: "/overview", label: "Resumo", icon: "overview" },
           { href: "/forms", label: "Meus formulários", icon: "forms" },
           { href: "/templates", label: "Modelos", icon: "templates" },
           { href: "/responses", label: "Respostas", icon: "responses" },

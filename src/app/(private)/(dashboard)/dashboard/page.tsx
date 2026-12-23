@@ -1,129 +1,115 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowUpRight, CheckCircle2, FileText, Globe, Inbox, MessageSquareText } from "lucide-react";
+import Link from "next/link";
 import { PageHeader } from "@/components/app/page-header";
-import { CreateFormButton } from "@/components/forms/create-form-dialog";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getOverview } from "@/lib/data";
-import { formatNumber, formatRelative } from "@/lib/format";
+import { requireAgency, type MemberSession } from "@/lib/auth";
+import { plural } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import { AdsFiltersBar } from "@/modules/ads/components/ads-filters";
+import { parseAdsFilters, type AdsFilters } from "@/modules/ads/filters";
+import { ActionHistory, AlertList, ClinicFunnel, ModuleSummaries, PortfolioTable, ProposalList } from "@/modules/panel/components/modules";
+import { Section, Tally } from "@/modules/panel/components/parts";
+import { addNumbers, WaterlinePanel } from "@/modules/panel/components/waterline-panel";
+import { getAgencyPanel, getOptimizationPanel, panelRange } from "@/modules/panel/data";
 
-export const metadata: Metadata = { title: "Visão geral" };
+export const metadata: Metadata = { title: "Painel" };
+/** Com o cache vazio, várias contas da Meta são consultadas em sequência. */
+export const maxDuration = 60;
 
-export default function DashboardPage() {
+const TABS = { geral: "Visão geral", clientes: "Clientes", sdr: "SDR", otimizacao: "Otimização" };
+type Tab = keyof typeof TABS;
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+export default function PanelPage(props: Props) {
   return (
-    <div className="space-y-8">
-      <PageHeader
-        title="Visão geral"
-        description="Acompanhe seus formulários e as respostas mais recentes."
-        actions={<CreateFormButton />}
-      />
-      <Suspense fallback={<OverviewSkeleton />}>
-        <Overview />
+    <div className="space-y-6">
+      <PageHeader title="Painel da NASS" description="Anúncios, leads e comercial de todos os clientes, no mesmo período." />
+      <Suspense fallback={<PanelSkeleton />}><Panel {...props} /></Suspense>
+    </div>
+  );
+}
+
+async function Panel({ searchParams }: Props) {
+  const session = await requireAgency();
+  const params = await searchParams;
+  const tab: Tab = typeof params.ver === "string" && Object.hasOwn(TABS, params.ver) ? (params.ver as Tab) : "geral";
+  const filters = parseAdsFilters(params);
+  const tabHref = (t: string) => {
+    const qs = new URLSearchParams({ ver: t, period: filters.period });
+    if (filters.period === "custom") for (const key of ["from", "to"] as const) if (filters[key]) qs.set(key, filters[key]);
+    return `/dashboard?${qs}`;
+  };
+  return (
+    <>
+      <div className="flex flex-col-reverse gap-3 border-b sm:flex-row sm:items-end sm:justify-between">
+        <nav aria-label="Módulos do painel" className="-mb-px flex gap-1 overflow-x-auto">
+          {(Object.keys(TABS) as Tab[]).map((t) => <Link key={t} href={tabHref(t)} aria-current={t === tab ? "page" : undefined} className={cn("border-b-2 px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors", t === tab ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}>{TABS[t]}</Link>)}
+        </nav>
+        <div className="sm:pb-2"><AdsFiltersBar filters={filters} accounts={[]} accountId="" range={panelRange(filters)} /></div>
+      </div>
+      <Suspense key={JSON.stringify([tab, filters])} fallback={<PanelSkeleton />}>
+        {tab === "otimizacao" ? <Optimization session={session} filters={filters} /> : <Results session={session} filters={filters} tab={tab} tabHref={tabHref} />}
       </Suspense>
+    </>
+  );
+}
+
+const refs = (session: MemberSession) => new Map(session.access.map((c) => [c.clientId, { name: c.name, slug: c.slug }]));
+
+async function Results({ session, filters, tab, tabHref }: { session: MemberSession; filters: AdsFilters; tab: Exclude<Tab, "otimizacao">; tabHref: (tab: string) => string }) {
+  const range = panelRange(filters);
+  const [panel, optimization] = await Promise.all([getAgencyPanel(session, filters), tab === "geral" ? getOptimizationPanel(session, range.since, range.until) : null]);
+
+  if (tab === "clientes") {
+    return (
+      <Section title="Carteira de clientes" description="Do maior para o menor investimento. Abra um cliente para ver campanhas, formulários e contas." href="/clients" linkLabel="Editar cadastros">
+        <PortfolioTable clients={panel.clients} />
+        <p className="text-xs text-muted-foreground">CPL e custo por qualificado usam só os leads ligados a uma campanha. Clientes arquivados não aparecem.</p>
+      </Section>
+    );
+  }
+  if (tab === "sdr") {
+    const { clinics, activity, commercial_meetings } = panel.numbers;
+    return (
+      <div className="grid items-start gap-8 lg:grid-cols-[2fr_1fr]">
+        <Section title="Até onde chegaram" description="Clínicas encontradas no período e a situação de cada uma hoje." href="/prospecting" linkLabel="Abrir Prospecção"><ClinicFunnel clinics={clinics} /></Section>
+        <Section title="Trabalho no período" description="Inclui clínicas encontradas antes.">
+          <Tally items={[{ label: "Clínicas contatadas", value: activity.contacts }, { label: "Clínicas que responderam", value: activity.replies }, { label: "Reuniões marcadas pelo SDR", value: activity.meetings }, { label: "Reuniões comerciais no total", value: commercial_meetings }]} />
+        </Section>
+      </div>
+    );
+  }
+  return (
+    <div className="space-y-8">
+      <WaterlinePanel numbers={addNumbers(panel.clients.map((c) => c.numbers))} ads={panel.ads} since={panel.since} until={panel.until} showAds />
+      <ModuleSummaries panel={panel} optimization={optimization!} clients={refs(session)} tabHref={tabHref} />
     </div>
   );
 }
 
-async function Overview() {
-  const data = await getOverview();
-  const completionRate = data.totalResponses > 0 ? Math.round((data.completedResponses / data.totalResponses) * 100) : null;
-
-  const stats = [
-    { label: "Formulários", value: data.totalForms, icon: FileText, hint: "criados no total" },
-    { label: "Publicados", value: data.publishedForms, icon: Globe, hint: "com link público ativo" },
-    { label: "Respostas", value: data.totalResponses, icon: MessageSquareText, hint: "recebidas no total" },
-    {
-      label: "Concluídas",
-      value: data.completedResponses,
-      icon: CheckCircle2,
-      hint: completionRate === null ? "nenhuma resposta ainda" : `${completionRate}% das respostas`,
-    },
-  ];
-
+async function Optimization({ session, filters }: { session: MemberSession; filters: AdsFilters }) {
+  const { since, until } = panelRange(filters);
+  const data = await getOptimizationPanel(session, since, until);
+  const clients = refs(session);
   return (
-    <div className="space-y-8">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {stats.map((stat) => (
-          <Card key={stat.label} className="relative overflow-hidden">
-            <CardHeader>
-              <CardDescription className="flex items-center gap-2">
-                <stat.icon className="size-4 text-primary" />
-                {stat.label}
-              </CardDescription>
-              <CardTitle className="text-3xl font-semibold tabular-nums tracking-tight">{formatNumber(stat.value)}</CardTitle>
-            </CardHeader>
-            <CardContent className="text-xs text-muted-foreground">{stat.hint}</CardContent>
-          </Card>
-        ))}
+    <div className="grid items-start gap-8 lg:grid-cols-[2fr_1fr]">
+      <div className="min-w-0 space-y-8">
+        <Section title="Aprovações necessárias" description="Mudam a campanha na Meta. Nada acontece sem a sua decisão."><ProposalList actions={data.approvals} clients={clients} empty="Nenhuma mudança espera aprovação." /></Section>
+        <Section title="Recomendações em aberto" description="O agente aconselha; a mudança é feita por vocês."><ProposalList actions={data.advice} clients={clients} empty="Nenhuma recomendação em aberto." /></Section>
+        <Section title="Histórico" description="As 30 decisões mais recentes, de qualquer período."><ActionHistory actions={data.history} clients={clients} /></Section>
       </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Últimas respostas</CardTitle>
-          <CardDescription>As respostas mais recentes de todos os formulários.</CardDescription>
-          <CardAction>
-            <Button variant="ghost" size="sm" nativeButton={false} render={<Link href="/responses" />}>
-              Ver todas <ArrowUpRight />
-            </Button>
-          </CardAction>
-        </CardHeader>
-        <CardContent>
-          {data.recent.length === 0 ? (
-            <Empty className="border border-dashed">
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <Inbox />
-                </EmptyMedia>
-                <EmptyTitle>Nenhuma resposta ainda</EmptyTitle>
-                <EmptyDescription>Quando alguém responder a um formulário publicado, a resposta aparece aqui.</EmptyDescription>
-              </EmptyHeader>
-            </Empty>
-          ) : (
-            <ul className="divide-y">
-              {data.recent.map((r) => (
-                <li key={r.id}>
-                  <Link
-                    href={`/responses/${r.id}`}
-                    className="-mx-2 flex items-center gap-4 rounded-lg px-2 py-3 transition-colors hover:bg-muted/60"
-                  >
-                    <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                      <MessageSquareText className="size-4" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium">{r.formTitle}</p>
-                      <p className="truncate text-sm text-muted-foreground">{r.preview || "Sem respostas de texto"}</p>
-                    </div>
-                    <div className="flex shrink-0 flex-col items-end gap-1">
-                      <Badge variant={r.status === "completed" ? "secondary" : "outline"}>
-                        {r.status === "completed" ? "Concluída" : "Parcial"}
-                      </Badge>
-                      <span className="text-xs text-muted-foreground">{formatRelative(r.createdAt)}</span>
-                    </div>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
+      <div className="space-y-8 lg:order-none">
+        <Section title="Alertas"><AlertList alerts={data.alerts} clients={clients} /></Section>
+        <Section title="No período">
+          <Tally items={[{ label: "Ações executadas", value: data.executed }]} />
+          {data.waitingTasks ? <p className="text-sm"><Link href="/agents" className="text-primary underline-offset-4 hover:underline">{plural(data.waitingTasks, "tarefa de agente espera aprovação", "tarefas de agentes esperam aprovação")}</Link></p> : null}
+        </Section>
+      </div>
     </div>
   );
 }
 
-function OverviewSkeleton() {
-  return (
-    <div className="space-y-8">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} className="h-32 rounded-xl" />
-        ))}
-      </div>
-      <Skeleton className="h-80 rounded-xl" />
-    </div>
-  );
+function PanelSkeleton() {
+  return <div className="space-y-8"><Skeleton className="h-96 rounded-2xl" /><Skeleton className="h-64 rounded-2xl" /></div>;
 }

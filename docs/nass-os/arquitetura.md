@@ -303,3 +303,5 @@ Otimização de campanhas (propostas, aprovação, execução e autonomia limita
 Prospecção de clínicas (pesquisa, qualificação, conversa e agenda): ver [prospeccao.md](prospeccao.md).
 
 Central de agentes (tarefas, permissões por agente, aprovações, falhas e relatórios): ver [orquestrador.md](orquestrador.md). É um coordenador de regras, sem IA generativa, dentro do mesmo sistema.
+
+Painel central e resumo de cada cliente: ver [painel.md](painel.md).

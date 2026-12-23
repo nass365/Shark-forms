@@ -56,7 +56,7 @@ const KEEP_MS = 24 * 60 * 60_000;
  * Campanhas, conjuntos ou anúncios de uma conta, com métricas. `account` precisa
  * vir de listClientAdAccounts: é o que garante que ela é do cliente.
  */
-export async function getAdsView(account: AdAccount, filters: AdsFilters, now = new Date()): Promise<AdsView> {
+export async function getAdsView(account: AdAccount, filters: AdsFilters, now = new Date(), freshMs = FRESH_MS): Promise<AdsView> {
   const range = dateRange(filters, todayIn(account.timezone, now));
   const target = filters.adsetId ? `adset:${filters.adsetId}` : filters.campaignId ? `campaign:${filters.campaignId}` : "account";
   const key = `v1:${target}:${range.since}:${range.until}`;
@@ -66,7 +66,7 @@ export async function getAdsView(account: AdAccount, filters: AdsFilters, now = 
   if (error) throw error;
   const age = cached ? now.getTime() - new Date(cached.fetched_at).getTime() : Infinity;
   const fromCache = (stale: AdsView["stale"]): AdsView => ({ ...(cached!.payload as unknown as Snapshot), ...range, fetchedAt: cached!.fetched_at, stale });
-  if (age < FRESH_MS) return fromCache(null);
+  if (age < freshMs) return fromCache(null);
 
   try {
     const snapshot = await fetchSnapshot(await loadCredentials(account.connection_id), account, filters, range);

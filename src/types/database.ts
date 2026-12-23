@@ -328,6 +328,8 @@ export type Database = {
       orchestrator_plan: { Args: Record<PropertyKey, never>; Returns: number };
       orchestrator_save_report: { Args: { p_since: string }; Returns: string | null };
       orchestrator_report: { Args: { p_since: string; p_until: string }; Returns: Json };
+      agency_panel: { Args: { p_since: string; p_until: string }; Returns: Json };
+      client_panel: { Args: { p_client: string; p_since: string; p_until: string }; Returns: Json };
       orchestrator_alerts: { Args: Record<PropertyKey, never>; Returns: { kind: string; client_id: string | null; amount: number; since: string | null; detail: string | null }[] };
       orchestrator_stop: { Args: Record<PropertyKey, never>; Returns: undefined };
       orchestrator_resume: { Args: Record<PropertyKey, never>; Returns: undefined };

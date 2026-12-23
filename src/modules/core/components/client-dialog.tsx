@@ -27,7 +27,7 @@ export function ClientDialog({ client }: { client?: ClientRow }) {
     (data) => {
       toast.success(client ? "Cliente salvo" : "Cliente cadastrado");
       setOpen(false);
-      if (data) router.push(`/c/${data.slug}/pipeline`);
+      if (data) router.push(`/c/${data.slug}`);
     },
   );
 

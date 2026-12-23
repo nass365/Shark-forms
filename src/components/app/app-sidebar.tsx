@@ -3,7 +3,7 @@
 import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bot, Building2, FileText, Handshake, LayoutDashboard, LayoutTemplate, MessageSquareText, Plug, Radar, ScrollText, Settings, UsersRound } from "lucide-react";
+import { Bot, Building2, FileText, Handshake, LayoutDashboard, LayoutTemplate, MessageSquareText, Plug, Radar, ScrollText, Settings, UsersRound, Waves } from "lucide-react";
 import { SharkIcon } from "@/components/brand/logo";
 import {
   Sidebar,
@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/sidebar";
 
 const ICONS = {
+  panel: Waves,
   overview: LayoutDashboard,
   forms: FileText,
   templates: LayoutTemplate,

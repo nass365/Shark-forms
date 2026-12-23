@@ -41,7 +41,7 @@ async function Clients() {
           {clients.map((client) => (
             <Card key={client.id} className={client.status === "archived" ? "opacity-60" : undefined}>
               <CardHeader>
-                <CardTitle><Link href={`/c/${client.slug}/pipeline`} className="hover:text-primary hover:underline">{client.name}</Link></CardTitle>
+                <CardTitle><Link href={client.kind === "client" ? `/c/${client.slug}` : `/c/${client.slug}/pipeline`} className="hover:text-primary hover:underline">{client.name}</Link></CardTitle>
                 <CardDescription>{[client.segment, client.city].filter(Boolean).join(", ") || "Sem segmento informado"}</CardDescription>
                 {isAgency ? <CardAction><ClientDialog key={client.updated_at} client={client} /></CardAction> : null}
               </CardHeader>
