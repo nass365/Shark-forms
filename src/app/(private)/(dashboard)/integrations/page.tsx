@@ -9,9 +9,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { requireAgency } from "@/lib/auth";
 import { formatDateOnly } from "@/lib/format";
 import { AssignAccountSelect, ConnectMetaButton, DisconnectButton, RefreshAccountsButton } from "@/modules/ads/components/connections";
-import { missingMetaEnv } from "@/modules/ads/config";
+import { missingMetaEnv, writesEnabled } from "@/modules/ads/config";
 import { CONNECT_ERRORS } from "@/modules/ads/messages";
 import { accountStatusLabel } from "@/modules/ads/model";
+import { StopButton } from "@/modules/optimizer/components/controls";
 
 export const metadata: Metadata = { title: "Integrações" };
 const WARN_MS = 10 * 24 * 60 * 60 * 1000;
@@ -20,7 +21,7 @@ type Search = Promise<Record<string, string | string[] | undefined>>;
 export default function IntegrationsPage({ searchParams }: { searchParams: Search }) {
   return (
     <div className="space-y-8">
-      <PageHeader title="Integrações" description="Contas de anúncios da Meta, somente leitura. O sistema não cria, edita nem pausa campanhas." />
+      <PageHeader title="Integrações" description="Contas de anúncios da Meta. A conexão é só de leitura, a menos que você escolha dar permissão de edição." />
       <Suspense fallback={<Skeleton className="h-96 rounded-xl" />}>
         <Integrations searchParams={searchParams} />
       </Suspense>
@@ -32,12 +33,16 @@ async function Integrations({ searchParams }: { searchParams: Search }) {
   const { supabase, access } = await requireAgency();
   const { erro, conectado } = await searchParams;
   const missing = missingMetaEnv();
-  const [connections, accounts] = await Promise.all([
+  const canEdit = writesEnabled();
+  const [connections, accounts, global] = await Promise.all([
     supabase.from("meta_connections").select("*").order("created_at"),
     supabase.from("ad_accounts").select("*").order("name"),
+    supabase.from("optimizer_global").select("stopped_at").maybeSingle(),
   ]);
   if (connections.error) throw connections.error;
   if (accounts.error) throw accounts.error;
+  if (global.error) throw global.error;
+  const stopped = !!global.data?.stopped_at;
   const clients = access.filter((c) => c.status !== "archived").map((c) => ({ value: c.clientId, label: c.kind === "agency" ? `${c.name} (agência)` : c.name }));
   const problem = typeof erro === "string" ? (Object.hasOwn(CONNECT_ERRORS, erro) ? CONNECT_ERRORS[erro] : CONNECT_ERRORS.failed) : null;
   const now = new Date().getTime();
@@ -71,12 +76,12 @@ async function Integrations({ searchParams }: { searchParams: Search }) {
         return (
           <Card key={c.id}>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">{c.name} <Badge variant={expired ? "destructive" : "default"}>{expired ? "Reconectar" : "Conectada"}</Badge></CardTitle>
+              <CardTitle className="flex items-center gap-2">{c.name} <Badge variant={expired ? "destructive" : "default"}>{expired ? "Reconectar" : "Conectada"}</Badge> <Badge variant="outline">{c.can_write ? "Leitura e edição" : "Só leitura"}</Badge></CardTitle>
               <CardDescription>
                 {expired ? "A autorização venceu ou foi retirada. Conecte de novo: os clientes atribuídos são mantidos." : c.expires_at ? `Autorização válida até ${formatDateOnly(c.expires_at)}.${left < WARN_MS ? " Está perto de vencer: renove agora." : ""}` : "Autorização sem data de vencimento."}
               </CardDescription>
               <CardAction className="flex flex-wrap justify-end gap-2">
-                {missing.length === 0 ? <>{expired ? null : <RefreshAccountsButton connectionId={c.id} />}<ConnectMetaButton label={expired ? "Conectar de novo" : "Renovar"} variant={expired ? undefined : "outline"} /></> : null}
+                {missing.length === 0 ? <>{expired ? null : <RefreshAccountsButton connectionId={c.id} />}<ConnectMetaButton label={expired ? "Conectar de novo" : "Renovar"} variant={expired ? undefined : "outline"} write={c.can_write && canEdit} /></> : null}
                 <DisconnectButton connectionId={c.id} name={c.name} />
               </CardAction>
             </CardHeader>
@@ -98,6 +103,18 @@ async function Integrations({ searchParams }: { searchParams: Search }) {
           </Card>
         );
       })}
+      {connections.data.length ? (
+        <Card className={stopped ? "border-destructive/60" : undefined}>
+          <CardHeader>
+            <CardTitle>{stopped ? "Parada de emergência geral ligada" : "Otimização de campanhas"}</CardTitle>
+            <CardDescription>
+              {stopped ? "Nada é alterado na Meta, em nenhum cliente." : canEdit ? "Com permissão de edição, o sistema pode pausar anúncios e conjuntos e mudar orçamentos diários, sempre dentro das regras de cada cliente. Ele não cria nem exclui nada." : "A execução está desligada: o sistema só recomenda. Para ligar, cadastre META_WRITE_ENABLED na hospedagem."}
+            </CardDescription>
+            <CardAction><StopButton clientId={null} stopped={stopped} /></CardAction>
+          </CardHeader>
+          {canEdit && missing.length === 0 && connections.data.some((c) => !c.can_write) ? <CardContent><ConnectMetaButton label="Conectar com permissão de edição" variant="outline" write /></CardContent> : null}
+        </Card>
+      ) : null}
       {connections.data.length && missing.length === 0 ? <div><ConnectMetaButton label="Conectar outra conta da Meta" variant="outline" /></div> : null}
     </div>
   );

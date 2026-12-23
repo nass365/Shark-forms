@@ -71,7 +71,13 @@ describe("cofre", () => {
 });
 
 describe("somente leitura", () => {
-  it("nenhum arquivo do módulo escreve na Meta, exceto retirar a própria autorização", () => {
+  it("em todo o código, só optimizer/write.ts altera anúncios, e só execute.ts o usa", () => {
+    const all = readdirSync("src", { recursive: true, encoding: "utf8" }).map((f) => f.replaceAll("\\", "/")).filter((f) => /\.tsx?$/.test(f));
+    const using = (text: string) => all.filter((f) => readFileSync(`src/${f}`, "utf8").includes(text));
+    expect(using("optimizer/write").concat(using('"./write"'))).toEqual(["modules/optimizer/execute.ts"]);
+    expect(using("modules/ads/graph").filter((f) => /method:\s*"(POST|DELETE|PUT|PATCH)"/.test(readFileSync(`src/${f}`, "utf8")))).toEqual(["modules/optimizer/write.ts"]);
+  });
+  it("nenhum arquivo do módulo de anúncios escreve na Meta, exceto retirar a própria autorização", () => {
     const files = readdirSync("src/modules/ads", { recursive: true, encoding: "utf8" }).filter((f) => /\.tsx?$/.test(f));
     expect(files.length).toBeGreaterThan(8);
     const methods = files.flatMap((f) => [...readFileSync(`src/modules/ads/${f}`, "utf8").matchAll(/method:\s*"(\w+)"/g)].map((m) => `${f}:${m[1]}`));

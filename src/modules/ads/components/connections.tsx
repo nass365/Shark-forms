@@ -11,11 +11,11 @@ import { Spinner } from "@/components/ui/spinner";
 import { OptionSelect, useAction, type Option } from "@/modules/core/components/form-kit";
 import { assignAdAccount, disconnectMeta, refreshAdAccounts, startMetaConnection } from "../actions";
 
-export function ConnectMetaButton({ label, variant }: { label: string; variant?: "outline" }) {
+export function ConnectMetaButton({ label, variant, write = false }: { label: string; variant?: "outline"; write?: boolean }) {
   const [pending, setPending] = useState(false);
   async function connect() {
     setPending(true);
-    const result = await startMetaConnection();
+    const result = await startMetaConnection(write);
     if (result.ok) {
       // Continua ocupado até sair da página.
       window.location.assign(result.data.url);

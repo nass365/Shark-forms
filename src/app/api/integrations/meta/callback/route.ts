@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { checkMember } from "@/lib/auth";
 import { getMetaConfig } from "@/modules/ads/config";
-import { completeAuthorization, ConnectError, isValidState, STATE_COOKIE, STATE_COOKIE_OPTIONS } from "@/modules/ads/oauth";
+import { completeAuthorization, ConnectError, isValidState, isWriteState, STATE_COOKIE, STATE_COOKIE_OPTIONS } from "@/modules/ads/oauth";
 import { sealToken } from "@/modules/ads/vault";
 import type { Json } from "@/types/database";
 
@@ -32,13 +32,14 @@ export async function GET(request: Request) {
   if (!code) return finish(`/integrations?erro=${params.get("error") === "access_denied" ? "denied" : "failed"}`);
 
   try {
-    const auth = await completeAuthorization(config, code);
+    const auth = await completeAuthorization(config, code, isWriteState(params.get("state")));
     const { error } = await supabase.rpc("save_meta_connection", {
       p_meta_user_id: auth.metaUserId,
       p_name: auth.name,
       p_expires_at: auth.expiresAt,
       p_ciphertext: sealToken(auth.token, config.tokenKey, auth.metaUserId),
       p_accounts: auth.accounts as unknown as Json,
+      p_can_write: auth.canWrite,
     });
     if (error) throw new Error(`banco ${error.code}`);
     return finish("/integrations?conectado=1");

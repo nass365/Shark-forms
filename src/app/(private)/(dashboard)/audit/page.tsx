@@ -13,17 +13,21 @@ import { RetryIntakeButton } from "@/modules/core/components/team";
 export const metadata: Metadata = { title: "Auditoria" };
 
 const PAGE = 50;
-const ACTIONS: Record<string, string> = { insert: "Criou", update: "Alterou", delete: "Excluiu", export: "Exportou", connect: "Conectou", disconnect: "Desconectou" };
+const ACTIONS: Record<string, string> = { insert: "Criou", update: "Alterou", delete: "Excluiu", export: "Exportou", connect: "Conectou", disconnect: "Desconectou", stop: "Parou", resume: "Religou" };
 const ENTITIES: Record<string, string> = {
   clients: "cliente", agency_members: "acesso da agência", client_members: "acesso ao cliente", crm_leads: "cadastro do CRM",
   crm_stages: "etapa do funil", crm_appointments: "agendamento", crm_proposals: "proposta",
   meta_connections: "conta da Meta", ad_accounts: "conta de anúncios",
+  optimizer: "alterações de campanhas", optimizer_settings: "regras de otimização", optimizer_campaign_rules: "regra de campanha",
 };
 const FIELDS: Record<string, string> = {
   name: "nome", company: "empresa", phone: "telefone", email: "e-mail", city: "cidade", notes: "observações", owner_id: "responsável", stage_id: "etapa",
   value_cents: "valor", status: "situação", source: "origem", campaign: "campanha", lost_reason: "motivo da perda", closed_at: "encerramento", role: "papel",
   position: "ordem", title: "título", starts_at: "data", location: "local", converted_client_id: "conversão", linhas: "linhas", contas: "contas", client_id: "cliente", contact_name: "contato",
   contact_email: "e-mail do contato", contact_phone: "telefone do contato", segment: "segmento", amount_cents: "valor", duration_minutes: "duração",
+  edicao: "permissão de edição", mode: "modo", max_change_pct: "mudança máxima", max_actions_per_day: "alterações por dia", cooldown_hours: "espera", max_account_daily: "máximo da conta",
+  min_leads: "mínimo de leads", min_impressions: "mínimo de impressões", min_days: "tempo mínimo", autonomy_actions: "ações automáticas", blocked: "proteção", autonomy: "autonomia",
+  min_daily: "orçamento mínimo", max_daily: "orçamento máximo", stopped_at: "parada", stopped_by: "quem parou", stop_reason: "motivo da parada", campaign_name: "campanha", campaign_id: "ID da campanha",
 };
 
 export default function AuditPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {

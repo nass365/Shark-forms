@@ -10,6 +10,7 @@ const TABS = [
   { path: "agenda", label: "Agenda" },
   { path: "campanhas", label: "Campanhas" },
   { path: "analise", label: "Análise" },
+  { path: "otimizacao", label: "Otimização" },
   { path: "relatorios", label: "Relatórios" },
 ];
 

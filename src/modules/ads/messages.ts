@@ -13,7 +13,8 @@ export const CONNECT_ERRORS: Record<string, string> = {
   denied: "A autorização foi cancelada na Meta. Nada foi conectado.",
   state: "O login expirou ou foi aberto em outro navegador. Tente conectar de novo.",
   missing_permission: "Faltou aceitar a permissão de leitura de anúncios (ads_read). Tente de novo e mantenha-a marcada.",
-  write_permission: "O app recebeu permissão para editar anúncios (ads_management). Por segurança, só aceitamos leitura: remova essa permissão do app e conecte de novo.",
+  write_permission: "O app recebeu permissão para editar anúncios (ads_management). Por segurança, uma conexão de leitura não aceita isso. Remova o app nas integrações da sua conta do Facebook e conecte de novo, ou escolha conectar com permissão de edição.",
+  missing_write: "Faltou aceitar a permissão de gerenciar anúncios (ads_management). A conexão anterior foi mantida.",
   no_accounts: "Esta conta da Meta não tem acesso a nenhuma conta de anúncios.",
   failed: "Não foi possível concluir a conexão com a Meta. Tente de novo em instantes.",
 };

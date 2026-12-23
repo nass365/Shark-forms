@@ -79,16 +79,13 @@ create trigger crm_stages_qualified after update of is_qualified on public.crm_s
 -- ------------------------------------------------------------------ cruzamento
 -- Só contagens, agrupadas pela campanha anotada na origem. Leads que ENTRARAM no
 -- período, com o que aconteceu com eles até agora. Definer porque as visitas só
--- são legíveis pela agência; a permissão é conferida na primeira linha.
-create function public.campaign_funnel(p_client uuid, p_since date, p_until date, p_tz text) returns jsonb
+-- são legíveis pela agência; a permissão é conferida em campaign_funnel().
+create function private.campaign_funnel_data(p_client uuid, p_since date, p_until date, p_tz text) returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 declare
   a timestamptz := p_since::timestamp at time zone p_tz;
   b timestamptz := (p_until + 1)::timestamp at time zone p_tz;
 begin
-  if p_client not in (select private.clients_with('ads.analyze')) then
-    raise exception 'Sem permissão para analisar campanhas' using errcode = '42501';
-  end if;
   return (
     with l as (
       select x.id, x.qualified_at, x.created_at, x.value_cents, x.lost_reason, s.kind,
@@ -140,6 +137,15 @@ begin
   );
 end $$;
 
+create function public.campaign_funnel(p_client uuid, p_since date, p_until date, p_tz text) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if p_client not in (select private.clients_with('ads.analyze')) then
+    raise exception 'Sem permissão para analisar campanhas' using errcode = '42501';
+  end if;
+  return private.campaign_funnel_data(p_client, p_since, p_until, p_tz);
+end $$;
+
 -- ------------------------------------------------------------------- histórico
 create table public.campaign_analyses (
   id            uuid primary key default gen_random_uuid(),
@@ -163,6 +169,7 @@ grant select, insert on public.campaign_analyses to service_role;
 create policy campaign_analyses_read on public.campaign_analyses for select to authenticated
   using (client_id in (select private.clients_with('ads.analyze')));
 
-revoke execute on function private.source_utm_id(), private.lead_qualify(), private.stage_qualified_changed() from public;
+revoke execute on function private.source_utm_id(), private.lead_qualify(), private.stage_qualified_changed(),
+  private.campaign_funnel_data(uuid, date, date, text) from public;
 revoke execute on function public.campaign_funnel(uuid, date, date, text) from public, anon;
 grant execute on function public.campaign_funnel(uuid, date, date, text) to authenticated;

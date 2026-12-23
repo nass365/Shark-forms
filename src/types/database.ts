@@ -64,12 +64,34 @@ type AuditRow = {
 export type MetaConnectionStatus = "active" | "expired";
 type MetaConnectionRow = {
   id: string; meta_user_id: string; name: string; status: MetaConnectionStatus; expires_at: string | null; connected_by: string | null;
-  created_at: string; updated_at: string;
+  created_at: string; updated_at: string; can_write: boolean;
 };
 type AdAccountRow = {
   id: string; connection_id: string; client_id: string | null; meta_account_id: string; name: string; currency: string; timezone: string;
   account_status: number; available: boolean; created_at: string; updated_at: string;
 };
+
+type OptimizerStop = { stopped_at: string | null; stopped_by: string | null; stop_reason: string | null };
+export type OptimizerMode = "observe" | "approval" | "autonomy";
+type OptimizerSettingsRow = OptimizerStop & {
+  client_id: string; mode: OptimizerMode; max_change_pct: number; max_actions_per_day: number; cooldown_hours: number; max_account_daily: number | null;
+  min_leads: number; min_impressions: number; min_days: number; autonomy_actions: string[]; updated_at: string;
+};
+type OptimizerRuleRow = {
+  client_id: string; campaign_id: string; campaign_name: string; blocked: boolean; autonomy: boolean; min_daily: number | null; max_daily: number | null; updated_at: string;
+};
+type OptimizerRunRow = {
+  id: string; client_id: string; ad_account_id: string | null; origin: "manual" | "scheduled"; since: string | null; until: string | null; created_count: number;
+  notes: Json; error: string | null; created_by: string | null; created_at: string;
+};
+export type OptimizerStatus = "proposed" | "rejected" | "accepted" | "expired" | "executing" | "executed" | "failed" | "uncertain" | "undone";
+type OptimizerActionRow = {
+  id: string; client_id: string; ad_account_id: string | null; run_id: string | null; kind: string; level: "campaign" | "adset" | "ad"; object_id: string; object_name: string;
+  campaign_id: string; campaign_name: string; currency: string; before: Json | null; after: Json | null; observed: Json | null; result: Json | null; details: Json;
+  status: OptimizerStatus; origin: "human" | "autonomy" | null; note: string | null; error: string | null; undo_of: string | null; decided_by: string | null;
+  decided_at: string | null; finished_at: string | null; created_at: string; expires_at: string;
+};
+type OptimizerEventRow = { id: number; action_id: string; client_id: string; actor_id: string | null; status: OptimizerStatus; details: Json; created_at: string };
 
 export type Database = {
   public: {
@@ -94,6 +116,12 @@ export type Database = {
       ad_accounts: Table<AdAccountRow, "connection_id" | "meta_account_id">;
       meta_cache: Table<{ ad_account_id: string; key: string; payload: Json; fetched_at: string }, "ad_account_id" | "key" | "payload">;
       campaign_analyses: Table<CampaignAnalysisRow, "client_id" | "account_name" | "since" | "until" | "payload">;
+      optimizer_global: Table<OptimizerStop & { id: boolean }, never>;
+      optimizer_settings: Table<OptimizerSettingsRow, "client_id">;
+      optimizer_campaign_rules: Table<OptimizerRuleRow, "client_id" | "campaign_id">;
+      optimizer_runs: Table<OptimizerRunRow, "client_id">;
+      optimizer_actions: Table<OptimizerActionRow, "client_id">;
+      optimizer_events: Table<OptimizerEventRow, "action_id">;
       forms: {
         Row: {
           client_id: string;
@@ -228,10 +256,32 @@ export type Database = {
       };
       retry_crm_intake: { Args: Record<PropertyKey, never>; Returns: number };
       save_meta_connection: {
-        Args: { p_meta_user_id: string; p_name: string; p_expires_at: string | null; p_ciphertext: string; p_accounts: Json };
+        Args: { p_meta_user_id: string; p_name: string; p_expires_at: string | null; p_ciphertext: string; p_accounts: Json; p_can_write?: boolean };
         Returns: number;
       };
       campaign_funnel: { Args: { p_client: string; p_since: string; p_until: string; p_tz: string }; Returns: Json };
+      optimizer_decide: { Args: { p_action: string; p_approve: boolean; p_note?: string }; Returns: OptimizerStatus };
+      optimizer_undo: { Args: { p_action: string }; Returns: string };
+      optimizer_validations: { Args: { p_client: string }; Returns: { kind: string; decided: number; executed: number; first_at: string | null; ok: boolean }[] };
+      optimizer_claim_autonomous: { Args: { p_action: string }; Returns: string | null };
+      optimizer_still_allowed: { Args: { p_action: string }; Returns: boolean };
+      optimizer_finish: { Args: { p_action: string; p_status: OptimizerStatus; p_observed?: Json; p_result?: Json; p_error?: string }; Returns: undefined };
+      optimizer_save_run: {
+        Args: { p_client: string; p_account: string; p_origin: "manual" | "scheduled"; p_created_by: string | null; p_since: string; p_until: string; p_actions?: Json; p_notes?: Json; p_error?: string };
+        Returns: string;
+      };
+      optimizer_funnel: { Args: { p_client: string; p_since: string; p_until: string; p_tz: string }; Returns: Json };
+      optimizer_ad_quality: {
+        Args: { p_client: string; p_since: string; p_until: string; p_tz: string };
+        Returns: { utm_id: string | null; utm_campaign: string | null; utm_content: string; leads: number; qualified: number; pending: number }[];
+      };
+      save_optimizer_settings: { Args: { p_client: string; p: Json }; Returns: undefined };
+      save_optimizer_rule: {
+        Args: { p_client: string; p_campaign: string; p_name: string; p_blocked: boolean; p_autonomy: boolean; p_min?: number | null; p_max?: number | null };
+        Returns: undefined;
+      };
+      optimizer_stop: { Args: { p_client?: string; p_reason?: string }; Returns: undefined };
+      optimizer_resume: { Args: { p_client?: string }; Returns: undefined };
       sync_ad_accounts: { Args: { p_connection: string; p_accounts: Json }; Returns: number };
       delete_meta_connection: { Args: { p_connection: string }; Returns: undefined };
       forget_meta_user: { Args: { p_meta_user_id: string }; Returns: boolean };

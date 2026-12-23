@@ -37,7 +37,7 @@ export const checkAdmin = cache(async (): Promise<AdminCheck> => {
 
 export type Permission =
   | "leads.read" | "leads.write" | "leads.delete" | "leads.export"
-  | "ads.read" | "ads.connect" | "ads.analyze"
+  | "ads.read" | "ads.connect" | "ads.analyze" | "ads.approve" | "ads.rules"
   | "stages.manage" | "clients.manage" | "members.manage" | "audit.read";
 
 export type ClientAccess = {

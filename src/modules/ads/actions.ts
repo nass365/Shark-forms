@@ -7,7 +7,7 @@ import type { ActionResult } from "@/lib/action-result";
 import { assertAgency, UnauthorizedError, type MemberSession } from "@/lib/auth";
 import { actionError } from "@/modules/core/errors";
 import type { Json } from "@/types/database";
-import { getMetaConfig } from "./config";
+import { getMetaConfig, writesEnabled } from "./config";
 import { loadCredentials, markExpired } from "./data";
 import { MetaError } from "./graph";
 import { META_ERROR_TEXT } from "./messages";
@@ -23,12 +23,13 @@ async function assertConnector(): Promise<MemberSession> {
 }
 
 /** Devolve o endereço do login da Meta. O navegador vai até lá. */
-export async function startMetaConnection(): Promise<ActionResult<{ url: string }>> {
+export async function startMetaConnection(write = false): Promise<ActionResult<{ url: string }>> {
   try {
     const { user } = await assertConnector();
     const config = getMetaConfig();
     if (!config) return { ok: false, error: "A integração com a Meta ainda não foi configurada" };
-    const { state, cookie } = createState(user.id);
+    if (write === true && !writesEnabled()) return { ok: false, error: "Ative META_WRITE_ENABLED na hospedagem antes de pedir a permissão de edição" };
+    const { state, cookie } = createState(user.id, write === true);
     (await cookies()).set(STATE_COOKIE, cookie, STATE_COOKIE_OPTIONS);
     return { ok: true, data: { url: authorizationUrl(config, state) } };
   } catch (error) {

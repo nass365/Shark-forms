@@ -1,6 +1,6 @@
 import "server-only";
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-import { SCOPE, type MetaConfig } from "./config";
+import { SCOPE, WRITE_SCOPE, type MetaConfig } from "./config";
 import { appSecretProof, graphGet, graphList, requestJson, type Credentials } from "./graph";
 import { parseAdAccounts, type AccountInput } from "./model";
 
@@ -18,8 +18,9 @@ export const STATE_COOKIE_OPTIONS = {
   maxAge: 600,
 } as const;
 
-export function createState(userId: string): { state: string; cookie: string } {
-  const state = randomBytes(32).toString("base64url");
+/** O tipo de acesso pedido vai no state, que o cookie protege: a volta não consegue trocá-lo. */
+export function createState(userId: string, write = false): { state: string; cookie: string } {
+  const state = `${write ? "w" : "r"}${randomBytes(32).toString("base64url")}`;
   return { state, cookie: `${userId}.${state}` };
 }
 
@@ -31,13 +32,17 @@ function sameText(a: string, b: string): boolean {
 export const isValidState = (cookie: string | undefined, state: string | null, userId: string) =>
   !!cookie && !!state && sameText(cookie, `${userId}.${state}`);
 
+export const isWriteState = (state: string | null) => state?.startsWith("w") ?? false;
+
 export function authorizationUrl(config: MetaConfig, state: string): string {
+  const write = isWriteState(state);
+  const configId = write ? config.writeLoginConfigId : config.loginConfigId;
   const qs = new URLSearchParams({ client_id: config.appId, redirect_uri: config.redirectUri, state, response_type: "code" });
-  if (config.loginConfigId) {
-    qs.set("config_id", config.loginConfigId);
+  if (configId) {
+    qs.set("config_id", configId);
     qs.set("override_default_response_type", "true");
   } else {
-    qs.set("scope", SCOPE);
+    qs.set("scope", write ? `${SCOPE},${WRITE_SCOPE}` : SCOPE);
     // Volta a perguntar se a pessoa tinha recusado antes.
     qs.set("auth_type", "rerequest");
   }
@@ -47,13 +52,10 @@ export function authorizationUrl(config: MetaConfig, state: string): string {
 type TokenResponse = { access_token: string; expires_in?: number };
 /** `kind` vira a mensagem da tela. */
 export class ConnectError extends Error {
-  constructor(readonly kind: "missing_permission" | "write_permission" | "no_accounts") {
+  constructor(readonly kind: "missing_permission" | "missing_write" | "write_permission" | "no_accounts") {
     super(kind);
   }
 }
-
-/** Permissões que deixariam o token alterar campanhas. */
-const WRITE_SCOPES = ["ads_management"];
 
 const tokenRequest = (config: MetaConfig, params: Record<string, string>) =>
   requestJson<TokenResponse>(
@@ -61,9 +63,9 @@ const tokenRequest = (config: MetaConfig, params: Record<string, string>) =>
     { method: "GET" },
   );
 
-export type Authorization = { token: string; expiresAt: string | null; metaUserId: string; name: string; accounts: AccountInput[] };
+export type Authorization = { token: string; expiresAt: string | null; metaUserId: string; name: string; accounts: AccountInput[]; canWrite: boolean };
 
-export async function completeAuthorization(config: MetaConfig, code: string, now = Date.now()): Promise<Authorization> {
+export async function completeAuthorization(config: MetaConfig, code: string, write = false, now = Date.now()): Promise<Authorization> {
   let grant = await tokenRequest(config, { redirect_uri: config.redirectUri, code });
   // Token de pessoa dura cerca de 2 horas: troca pelo de 60 dias. O de sistema não vence.
   if (grant.expires_in) grant = await tokenRequest(config, { grant_type: "fb_exchange_token", fb_exchange_token: grant.access_token });
@@ -74,7 +76,9 @@ export async function completeAuthorization(config: MetaConfig, code: string, no
     graphGet<{ data?: { permission: string; status: string }[] }>(credentials, "me/permissions"),
   ]);
   const granted = new Set((permissions.data ?? []).filter((p) => p.status === "granted").map((p) => p.permission));
-  if (WRITE_SCOPES.some((s) => granted.has(s))) throw new ConnectError("write_permission");
+  // Leitura continua sendo só leitura: edição não entra sem ter sido pedida.
+  if (!write && granted.has(WRITE_SCOPE)) throw new ConnectError("write_permission");
+  if (write && !granted.has(WRITE_SCOPE)) throw new ConnectError("missing_write");
   if (!granted.has(SCOPE)) throw new ConnectError("missing_permission");
 
   const accounts = await listAdAccounts(credentials);
@@ -84,6 +88,7 @@ export async function completeAuthorization(config: MetaConfig, code: string, no
     expiresAt: grant.expires_in ? new Date(now + grant.expires_in * 1000).toISOString() : null,
     metaUserId: me.id,
     name: me.name?.trim() || "Conta da Meta",
+    canWrite: write,
     accounts,
   };
 }

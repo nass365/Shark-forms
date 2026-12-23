@@ -23,13 +23,20 @@ const SCHEMA = {
  * Leads e visitas fictícios das campanhas 8001 e 8003 da Meta simulada: a mais
  * barata no CPL tem a pior qualidade. @param {import("@electric-sql/pglite").PGlite} db @param {{ sorriso: string, form: string }} ids
  */
-export async function seedCampaignResults(db, { sorriso, form }) {
+/** Resultados das campanhas de otimização. O último item é o nome do anúncio de cada lead: [anúncio, até qual lead]. */
+export const OPTIMIZER_RESULTS = [
+  ["8004", "Lente de contato dental", 97, 78, 3, 40, 30, 12, 260, [["Depoimento real", 90], ["Promoção genérica", 97]]],
+  ["8005", "Implante geral Brasil", 40, 6, 1, 3, 2, 0, 150, [["Implante a partir de", 40]]],
+];
+
+export async function seedCampaignResults(db, { sorriso, form }, extra = []) {
   const campaigns = [
     // [id, nome, leads, qualificados, pendentes, agendados, compareceram, convertidos, visitas]
     ["8001", "Implante dezembro", 35, 26, 3, 18, 13, 6, 90],
     ["8003", "Avaliação grátis (público aberto)", 60, 12, 6, 5, 3, 1, 240],
+    ...extra,
   ];
-  for (const [id, name, leads, qualified, pending, scheduled, done, won, views] of campaigns) {
+  for (const [id, name, leads, qualified, pending, scheduled, done, won, views, ads] of campaigns) {
     await db.query(
       `with n as (select i, gen_random_uuid() id, now() - make_interval(days => 9 + i % 18) came_at from generate_series(1, $4::int) i),
        l as (insert into crm_leads (id, client_id, name, phone, source, form_id, form_title, campaign, created_at, stage_id, lost_reason, value_cents)
@@ -47,6 +54,11 @@ export async function seedCampaignResults(db, { sorriso, form }) {
       `insert into crm_lead_sources (client_id, lead_id, form_id, form_title, utm_source, utm_campaign, created_at)
        select client_id, id, form_id, form_title, 'meta', campaign, created_at from crm_leads where client_id = $1 and campaign = $2`, [sorriso, name]);
     await db.query("update crm_lead_sources set utm_id = $2 where client_id = $1 and utm_campaign = $3", [sorriso, id, name]);
+    if (ads) {
+      await db.query(
+        `update crm_lead_sources o set utm_content = case when split_part(l.name, '-', 2)::int <= $2 then $3 else $4 end
+         from crm_leads l where l.id = o.lead_id and o.utm_id = $1 and l.name like 'Contato %'`, [id, ads[0][1], ads[0][0], ads.at(-1)[0]]);
+    }
     for (const [type, total] of [["view", views], ["start", Math.round((views + leads) / 2)], ["complete", leads]]) {
       await db.query(
         `insert into form_events (form_id, event_type, session_id, utm_id, utm_campaign, created_at)

@@ -4,8 +4,13 @@ import { getConfiguredSiteUrl } from "@/lib/env";
 /** Versão lançada em 04/11/2026. A Marketing API aposenta versões em cerca de um ano: revisar a cada trimestre. */
 export const DEFAULT_API_VERSION = "v27.0";
 export const CALLBACK_PATH = "/api/integrations/meta/callback";
-/** A única permissão pedida. Não permite criar, editar ou pausar nada. */
+/** Pedida sempre. Não permite criar, editar ou pausar nada. */
 export const SCOPE = "ads_read";
+/** Pedida só quando a pessoa escolhe conectar com permissão de edição (otimização). */
+export const WRITE_SCOPE = "ads_management";
+
+/** Chave geral na hospedagem. Sem ela nada é alterado na Meta, qualquer que seja a regra no painel. */
+export const writesEnabled = (env: Env = process.env) => env.META_WRITE_ENABLED?.trim() === "true";
 
 export type MetaConfig = {
   appId: string;
@@ -13,6 +18,8 @@ export type MetaConfig = {
   tokenKey: Buffer;
   /** Facebook Login for Business: a configuração substitui o scope. */
   loginConfigId: string | null;
+  /** A mesma coisa, com ads_management. */
+  writeLoginConfigId: string | null;
   redirectUri: string;
   graphUrl: string;
   dialogUrl: string;
@@ -49,6 +56,7 @@ export function getMetaConfig(env: Env = process.env, siteUrl = getConfiguredSit
     appSecret: env.META_APP_SECRET!.trim(),
     tokenKey: Buffer.from(env.META_TOKEN_ENCRYPTION_KEY!.trim(), "hex"),
     loginConfigId: env.META_LOGIN_CONFIG_ID?.trim() || null,
+    writeLoginConfigId: env.META_WRITE_LOGIN_CONFIG_ID?.trim() || null,
     redirectUri: `${siteUrl}${CALLBACK_PATH}`,
     graphUrl: `${simulator ?? "https://graph.facebook.com"}/${version}`,
     dialogUrl: `${simulator ?? "https://www.facebook.com"}/${version}/dialog/oauth`,

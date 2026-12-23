@@ -1,6 +1,6 @@
-# Contas de anúncios da Meta (somente leitura)
+# Contas de anúncios da Meta
 
-O painel consulta contas, campanhas, conjuntos, anúncios, criativos e métricas pela Marketing API v27.0. **Não existe código para criar, editar, pausar ou excluir anúncios.** A única escrita é retirar a própria autorização ao desconectar.
+O painel consulta contas, campanhas, conjuntos, anúncios, criativos e métricas pela Marketing API v27.0. Por padrão a conexão é **só de leitura**. Pausar e mudar orçamento só existem na [otimização](otimizacao.md), que exige uma conexão à parte, com permissão de edição. Nada cria nem exclui anúncios.
 
 ## Como funciona
 
@@ -15,7 +15,7 @@ Conta de cliente: peça que ele dê à agência acesso **de visualização** à 
 1. Em [developers.facebook.com/apps](https://developers.facebook.com/apps), crie um app ligado ao portfólio da agência, com a Marketing API e o Login do Facebook.
 2. Em **URIs de redirecionamento do OAuth válidos**, cadastre `https://SEU-DOMINIO/api/integrations/meta/callback`.
 3. Em **Solicitação de exclusão de dados** (URL de callback), use `https://SEU-DOMINIO/api/webhooks/meta/data-deletion`.
-4. Peça só a permissão **`ads_read`**. Se o token vier com `ads_management`, a conexão é recusada. No Login para Empresas, crie uma configuração só com `ads_read` e informe o ID em `META_LOGIN_CONFIG_ID`.
+4. Peça só a permissão **`ads_read`**. Se uma conexão de leitura vier com `ads_management`, ela é recusada. No Login para Empresas, crie uma configuração só com `ads_read` e informe o ID em `META_LOGIN_CONFIG_ID`.
 5. Cadastre na hospedagem, como sensíveis: `META_APP_ID`, `META_APP_SECRET` e `META_TOKEN_ENCRYPTION_KEY`. Confira `NEXT_PUBLIC_SITE_URL`. Gere a chave no seu terminal:
 
 ```powershell
@@ -45,7 +45,7 @@ Com acesso limitado, o app serve para desenvolvimento e para quem tem função n
 
 ## Testes
 
-`npm test` e `npm run dev:local` usam a Meta simulada de `scripts/local-supabase/meta.mjs`, com dados fictícios. Ela recusa qualquer escrita em anúncios.
+`npm test` e `npm run dev:local` usam a Meta simulada de `scripts/local-supabase/meta.mjs`, com dados fictícios. Ela só aceita pausar, reativar e mudar orçamento diário, e só com `ads_management`.
 
 **Ainda não conferido com a Meta real:** login com um app de verdade e listagem por `/me/adaccounts`, cuja página de referência estava fora do ar em 23/12/2026.
 

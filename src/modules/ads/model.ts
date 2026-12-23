@@ -122,11 +122,12 @@ const objectSchema = z.object({
 });
 
 /** Moedas em que a Meta informa o orçamento sem centavos. */
+export const currencyUnit = (currency: string) => (WHOLE_CURRENCIES.has(currency) ? 1 : 100);
 const WHOLE_CURRENCIES = new Set(["CLP", "COP", "CRC", "HUF", "ISK", "IDR", "JPY", "KRW", "PYG", "TWD", "VND"]);
 
 export function buildRows(level: Level, objects: unknown[], insights: ReturnType<typeof parseInsights>, currency: string): AdRow[] {
   const byId = new Map(insights.map((i) => [i[`${level}_id`], i.metrics]));
-  const unit = WHOLE_CURRENCIES.has(currency) ? 1 : 100;
+  const unit = currencyUnit(currency);
   return parseItems(objectSchema, objects)
     .map((o): AdRow => ({
       id: o.id,
