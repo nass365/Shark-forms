@@ -11,10 +11,11 @@ import type { Database, Json, ProspectMessageRow, ProspectRow } from "@/types/da
 
 const background: Promise<unknown>[] = [];
 vi.mock("next/server", async (original) => ({ ...(await original<typeof import("next/server")>()), after: (fn: () => Promise<unknown>) => void background.push(fn()) }));
-import { GET as cron } from "@/app/api/cron/prospecting/route";
+import { GET as cron } from "@/app/api/cron/orchestrator/route";
 import { POST as emailHook } from "@/app/api/webhooks/email/route";
 import { GET as whatsappCheck, POST as whatsappHook } from "@/app/api/webhooks/whatsapp/route";
-import { research, runProspecting, sendFirst } from "@/modules/prospecting/run";
+import { runOrchestrator } from "@/modules/orchestrator/run";
+import { research, sendFirst } from "@/modules/prospecting/run";
 import { isBusinessDay } from "@/modules/prospecting/schedule";
 import { sendMessage } from "@/modules/prospecting/send";
 
@@ -148,7 +149,7 @@ describe("contato", () => {
     expect(await sendFirst(p.id, "whatsapp")).toMatchObject({ status: "refused", error: "Falta autorização registrada para este canal" });
     expect(await sendFirst(p.id, "email")).toMatchObject({ status: "refused" });
     expect(await sendMessage(p, "whatsapp", "human", "oi", { author: USERS.owner.id })).toMatchObject({ status: "refused" });
-    await runProspecting();
+    await runOrchestrator();
     expect(sim.state.sent).toEqual([]);
   });
   it("autorização exige quem autorizou e vale só para aquele canal", async () => {
@@ -262,7 +263,7 @@ describe("conversa", () => {
     expect(sim.state.sent).toHaveLength(count + 1);
     expect((await bella()).status).toBe("human");
     sim.state.sendMode = "ok";
-    await runProspecting();
+    await runOrchestrator();
     expect(sim.state.sent).toHaveLength(count + 1);
     expect((await messages("status = 'uncertain'"))).toHaveLength(1);
   });

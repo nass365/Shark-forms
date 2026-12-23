@@ -1,7 +1,7 @@
 import { after } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { whatsappConfig } from "@/modules/prospecting/config";
-import { handleProspect } from "@/modules/prospecting/run";
+import { answerProspects } from "@/modules/orchestrator/run";
 import { validWhatsappSignature } from "@/modules/prospecting/send";
 
 export const maxDuration = 60;
@@ -52,5 +52,5 @@ export async function POST(request: Request) {
 
 async function answer(messages: string[]) {
   const { data } = await createAdminClient().from("prospect_messages").select("prospect_id").in("id", messages);
-  for (const id of new Set((data ?? []).map((m) => m.prospect_id))) await handleProspect(id).catch((e) => console.error("[prospecção] resposta", (e as { code?: string }).code ?? "erro"));
+  await answerProspects((data ?? []).map((m) => m.prospect_id));
 }

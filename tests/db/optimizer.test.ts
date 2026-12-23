@@ -7,14 +7,15 @@ import { createLocalDb } from "../../scripts/local-supabase/db.mjs";
 import { createMetaServer, LOCAL_META, META_ACCOUNTS } from "../../scripts/local-supabase/meta.mjs";
 import { LOCAL_PASSWORD, OPTIMIZER_RESULTS, seed, seedCampaignResults, USERS } from "../../scripts/local-supabase/seed.mjs";
 import { createSupabaseServer, LOCAL_KEYS } from "../../scripts/local-supabase/server.mjs";
-import { GET as cron } from "@/app/api/cron/optimizer/route";
+import { GET as cron } from "@/app/api/cron/orchestrator/route";
 import { getMetaConfig } from "@/modules/ads/config";
 import type { AdAccount } from "@/modules/ads/data";
 import { authorizationUrl, completeAuthorization, createState, isWriteState } from "@/modules/ads/oauth";
 import { sealToken } from "@/modules/ads/vault";
-import { evaluateAccount, runDaily } from "@/modules/optimizer/evaluate";
+import { evaluateAccount } from "@/modules/optimizer/evaluate";
 import { executeAction, verifyAction } from "@/modules/optimizer/execute";
 import { DEFAULT_SETTINGS } from "@/modules/optimizer/model";
+import { runOrchestrator } from "@/modules/orchestrator/run";
 import type { Database, Json } from "@/types/database";
 
 /** Meta simulada, com escrita. Nenhuma campanha real é tocada. */
@@ -49,6 +50,14 @@ const rule = async (campaign: string, extra: { blocked?: boolean; autonomy?: boo
 const approve = async (id: string, who: Client = owner) => {
   const { error } = await who.rpc("optimizer_decide", { p_action: id, p_approve: true });
   return error ? { refused: error.message, code: error.code } : executeAction(id);
+};
+/** Um dia novo da central: sem as tarefas já feitas hoje. */
+const runDaily = async () => {
+  await db.exec("delete from agent_tasks");
+  await runOrchestrator();
+  const tasks = await q<{ kind: string; status: string; result: { executed?: number } }>("select kind, status, result from agent_tasks where agent = 'optimizer'");
+  const count = (status: string) => tasks.filter((t) => t.kind === "optimizer.evaluate" && t.status === status).length;
+  return { evaluated: count("done"), failed: count("failed"), executed: tasks.reduce((n, t) => n + (t.result.executed ?? 0), 0) };
 };
 const writes = () => meta.state.requests.filter((r) => r.method === "POST");
 
@@ -397,11 +406,13 @@ describe("autonomia limitada", () => {
   });
 
   it("a rotina diária exige o segredo", async () => {
-    const call = (value?: string) => cron(new Request("http://x/api/cron/optimizer", { headers: value ? { authorization: value } : {} }));
+    await db.exec("delete from agent_tasks");
+    const call = (value?: string) => cron(new Request("http://x/api/cron/orchestrator", { headers: value ? { authorization: value } : {} }));
     expect((await call()).status).toBe(404);
     expect((await call("Bearer errado")).status).toBe(404);
     const ok = await call("Bearer segredo-de-teste-123");
-    expect([ok.status, await ok.json()]).toEqual([200, { evaluated: 1, failed: 0, executed: 0 }]);
+    expect(ok.status).toBe(200);
+    expect((await ok.json()).tasks).toContainEqual({ kind: "optimizer.evaluate", status: "done" });
   });
 });
 

@@ -81,7 +81,7 @@ O histórico guarda antes, depois, quem, quando e o motivo. Nem o dono nem o ser
 
 1. Rode `20261226200000_optimizer.sql` depois de `20261226180000_campaign_analysis.sql` e antes de publicar o código.
 2. Use primeiro só com leitura. As propostas aparecem; o botão Aprovar fica bloqueado.
-3. Na hospedagem, cadastre `CRON_SECRET` (16 caracteres ou mais) para a avaliação diária, às 8h de Brasília. No plano gratuito da Vercel ela pode atrasar até uma hora. Só entram clientes com regras salvas.
+3. Na hospedagem, cadastre `CRON_SECRET` (16 caracteres ou mais) para a avaliação diária, às 8h de Brasília, distribuída pela [central de agentes](orquestrador.md). No plano gratuito da Vercel ela pode atrasar até uma hora. Só entram clientes com regras salvas.
 4. Para executar: `META_WRITE_ENABLED=true` e, em Integrações, **Conectar com permissão de edição**. A Meta exige `ads_management`; para contas de clientes, com Análise do App e Verificação da Empresa.
 5. Se usar o Login para Empresas, crie uma segunda configuração com `ads_read` e `ads_management` e informe em `META_WRITE_LOGIN_CONFIG_ID`.
 6. Comece por uma conta sua, com orçamento baixo, e confira cada mudança no Gerenciador de Anúncios.

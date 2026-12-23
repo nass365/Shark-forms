@@ -3,7 +3,7 @@
 import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, FileText, Handshake, LayoutDashboard, LayoutTemplate, MessageSquareText, Plug, Radar, ScrollText, Settings, UsersRound } from "lucide-react";
+import { Bot, Building2, FileText, Handshake, LayoutDashboard, LayoutTemplate, MessageSquareText, Plug, Radar, ScrollText, Settings, UsersRound } from "lucide-react";
 import { SharkIcon } from "@/components/brand/logo";
 import {
   Sidebar,
@@ -26,6 +26,7 @@ const ICONS = {
   responses: MessageSquareText,
   commercial: Handshake,
   prospecting: Radar,
+  agents: Bot,
   clients: Building2,
   team: UsersRound,
   audit: ScrollText,

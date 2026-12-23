@@ -18,6 +18,7 @@ const ENTITIES: Record<string, string> = {
   clients: "cliente", agency_members: "acesso da agência", client_members: "acesso ao cliente", crm_leads: "cadastro do CRM",
   crm_stages: "etapa do funil", crm_appointments: "agendamento", crm_proposals: "proposta",
   meta_connections: "conta da Meta", ad_accounts: "conta de anúncios",
+  orchestrator: "central de agentes", agents: "agente", agent_permissions: "permissão de agente", agent_client_rules: "agente em um cliente",
   prospecting: "prospecção", prospecting_settings: "regras de prospecção", prospects: "dados de clínica prospectada",
   optimizer: "alterações de campanhas", optimizer_settings: "regras de otimização", optimizer_campaign_rules: "regra de campanha",
 };
@@ -29,6 +30,7 @@ const FIELDS: Record<string, string> = {
   enabled: "ligada ou desligada", edicao: "permissão de edição", mode: "modo", max_change_pct: "mudança máxima", max_actions_per_day: "alterações por dia", cooldown_hours: "espera", max_account_daily: "máximo da conta",
   min_leads: "mínimo de leads", min_impressions: "mínimo de impressões", min_days: "tempo mínimo", autonomy_actions: "ações automáticas", blocked: "proteção", autonomy: "autonomia",
   min_daily: "orçamento mínimo", max_daily: "orçamento máximo", stopped_at: "parada", stopped_by: "quem parou", stop_reason: "motivo da parada", campaign_name: "campanha", campaign_id: "ID da campanha",
+  granted: "permissão", max_tasks_per_day: "tarefas por dia", off_reason: "motivo do desligamento", enabled_at: "religamento", paused_at: "pausa", released_at: "retomada", reason: "motivo",
 };
 
 export default function AuditPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {

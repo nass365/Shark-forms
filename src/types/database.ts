@@ -44,7 +44,7 @@ type LeadSourceRow = {
 };
 type CampaignAnalysisRow = {
   id: string; client_id: string; ad_account_id: string | null; account_name: string; since: string; until: string; payload: Json;
-  created_by: string | null; created_at: string;
+  created_by: string | null; origin: "person" | "agent"; created_at: string;
 };
 type ActivityRow = {
   id: string; client_id: string; lead_id: string; type: ActivityType; body: string | null; meta: Json; author_id: string | null; created_at: string;
@@ -115,6 +115,16 @@ export type ProspectMessageRow = {
 type ProspectEventRow = { id: number; prospect_id: string; agent: string; action: string; detail: string | null; actor_id: string | null; created_at: string };
 type ProspectingSearchRow = { id: number; term: string; city: string; uf: string; page: number; found: number | null; added: number | null; created_at: string };
 
+export type AgentId = "intake" | "supervisor" | "researcher" | "sdr" | "analyst" | "optimizer";
+export type AgentMode = "auto" | "approval" | "off";
+export type TaskStatus = "waiting" | "queued" | "running" | "done" | "failed" | "blocked" | "rejected" | "cancelled" | "expired";
+export type AgentRow = { id: AgentId; essential: boolean; mode: AgentMode; max_tasks_per_day: number | null; off_reason: string | null; enabled_at: string };
+export type AgentTaskRow = {
+  id: string; kind: string; agent: AgentId; client_id: string | null; subject: string; once_key: string | null; status: TaskStatus; origin: "schedule" | "event" | "agent"; parent_id: string | null;
+  attempts: number; rerun: boolean; not_before: string; lease_until: string | null; token: string | null; summary: string | null; result: Json; error: string | null; note: string | null;
+  decided_by: string | null; decided_at: string | null; started_at: string | null; finished_at: string | null; created_at: string;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -138,6 +148,13 @@ export type Database = {
       ad_accounts: Table<AdAccountRow, "connection_id" | "meta_account_id">;
       meta_cache: Table<{ ad_account_id: string; key: string; payload: Json; fetched_at: string }, "ad_account_id" | "key" | "payload">;
       campaign_analyses: Table<CampaignAnalysisRow, "client_id" | "account_name" | "since" | "until" | "payload">;
+      orchestrator_settings: Table<{ id: boolean; stopped_at: string | null; stopped_by: string | null; last_run_at: string | null }>;
+      agents: Table<AgentRow>;
+      agent_permissions: Table<{ id: string; agent: AgentId; capability: string; granted: boolean }>;
+      agent_client_rules: Table<{ id: string; agent: AgentId; client_id: string; paused_at: string | null; reason: string | null; released_at: string }>;
+      agent_tasks: Table<AgentTaskRow>;
+      agent_task_events: Table<{ id: number; task_id: string; status: TaskStatus; detail: string | null; actor_id: string | null; created_at: string }>;
+      orchestrator_reports: Table<{ id: string; since: string; until: string; payload: Json; created_at: string }>;
       prospecting_settings: Table<ProspectingSettingsRow>;
       prospecting_searches: Table<ProspectingSearchRow, "term" | "city" | "uf">;
       prospects: Table<ProspectRow>;
@@ -297,6 +314,23 @@ export type Database = {
       prospect_delivery: { Args: { p_external_id: string; p_status: string; p_error?: string }; Returns: undefined };
       prospect_apply: { Args: { p_message: string; p_intent: string; p?: Json }; Returns: string | null };
       prospect_busy: { Args: Record<PropertyKey, never>; Returns: { starts_at: string; minutes: number }[] };
+      agent_book: { Args: { p_id: string; p_starts_at: string }; Returns: string };
+      agent_enqueue: { Args: { p_kind: string; p_client: string | null; p_subject: string; p_origin: "schedule" | "event" | "agent"; p_once_key?: string; p_parent?: string }; Returns: string | null };
+      agent_claim: { Args: { p_max_seconds?: number; p_task?: string }; Returns: Json };
+      agent_finish: { Args: { p_task: string; p_token: string; p_ok: boolean; p_summary?: string; p_result?: Json; p_error?: string; p_retry?: boolean }; Returns: TaskStatus | "stale" };
+      agent_hand_off: { Args: { p_parent: string; p_kind: string }; Returns: string | null };
+      agent_decide: { Args: { p_task: string; p_approve: boolean; p_note?: string }; Returns: undefined };
+      agent_retry: { Args: { p_task: string }; Returns: undefined };
+      agent_cancel: { Args: { p_task: string }; Returns: undefined };
+      save_agent: { Args: { p_agent: string; p_mode: string; p_max: number }; Returns: undefined };
+      set_agent_permission: { Args: { p_agent: string; p_capability: string; p_granted: boolean }; Returns: undefined };
+      set_agent_client_pause: { Args: { p_agent: string; p_client: string; p_paused: boolean }; Returns: undefined };
+      orchestrator_plan: { Args: Record<PropertyKey, never>; Returns: number };
+      orchestrator_save_report: { Args: { p_since: string }; Returns: string | null };
+      orchestrator_report: { Args: { p_since: string; p_until: string }; Returns: Json };
+      orchestrator_alerts: { Args: Record<PropertyKey, never>; Returns: { kind: string; client_id: string | null; amount: number; since: string | null; detail: string | null }[] };
+      orchestrator_stop: { Args: Record<PropertyKey, never>; Returns: undefined };
+      orchestrator_resume: { Args: Record<PropertyKey, never>; Returns: undefined };
       prospect_book: { Args: { p_id: string; p_starts_at: string }; Returns: string };
       save_prospecting_settings: { Args: { p: Json }; Returns: undefined };
       prospecting_set_stopped: { Args: { p_stopped: boolean }; Returns: undefined };

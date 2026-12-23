@@ -1,7 +1,7 @@
 import { after } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { emailConfig } from "@/modules/prospecting/config";
-import { handleProspect } from "@/modules/prospecting/run";
+import { answerProspects } from "@/modules/orchestrator/run";
 import { validSvixSignature } from "@/modules/prospecting/send";
 
 export const maxDuration = 60;
@@ -39,7 +39,7 @@ export async function POST(request: Request) {
   if (data) {
     after(async () => {
       const { data: message } = await db.from("prospect_messages").select("prospect_id").eq("id", data).single();
-      if (message) await handleProspect(message.prospect_id).catch((e) => console.error("[prospecção] resposta", (e as { code?: string }).code ?? "erro"));
+      if (message) await answerProspects([message.prospect_id]);
     });
   }
   return new Response("ok");

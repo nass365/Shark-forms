@@ -129,12 +129,12 @@ export async function evaluateAccount(account: AdAccount, origin: "manual" | "sc
  * Autonomia limitada: tenta cada proposta aberta do tipo autorizado. O banco
  * decide uma a uma; qualquer regra não atendida deixa a proposta esperando uma pessoa.
  */
-export async function runAutonomy(account: AdAccount): Promise<number> {
-  if (!writesEnabled() || !account.client_id) return 0;
+export async function runAutonomy(account: AdAccount): Promise<{ executed: number; problem: string | null }> {
+  if (!writesEnabled() || !account.client_id) return { executed: 0, problem: null };
   const admin = createAdminClient();
   const { data: settings, error } = await admin.from("optimizer_settings").select("mode").eq("client_id", account.client_id).maybeSingle();
   if (error) throw error;
-  if (settings?.mode !== "autonomy") return 0;
+  if (settings?.mode !== "autonomy") return { executed: 0, problem: null };
   const { data: open, error: openError } = await admin.from("optimizer_actions").select("id, kind").eq("ad_account_id", account.id).eq("status", "proposed").order("created_at");
   if (openError) throw openError;
   let done = 0;
@@ -143,39 +143,8 @@ export async function runAutonomy(account: AdAccount): Promise<number> {
     if (claimError) throw claimError;
     if (blocked) continue;
     const outcome = await executeAction(action.id);
-    if (outcome.status !== "executed") break;
+    if (outcome.status !== "executed") return { executed: done, problem: outcome.error ?? "A alteração não foi confirmada pela Meta" };
     done++;
   }
-  return done;
-}
-
-/** Avaliação diária: só clientes que já salvaram as regras. As contas mais antigas primeiro. */
-export async function runDaily(budgetMs = 40_000): Promise<{ evaluated: number; failed: number; executed: number }> {
-  const started = Date.now();
-  const admin = createAdminClient();
-  const [clients, settings, accounts, runs] = await Promise.all([
-    admin.from("clients").select("id").eq("status", "active"),
-    admin.from("optimizer_settings").select("client_id"),
-    admin.from("ad_accounts").select("*").eq("available", true),
-    admin.from("optimizer_runs").select("ad_account_id, created_at").order("created_at", { ascending: false }).limit(500),
-  ]);
-  for (const r of [clients, settings, accounts, runs]) if (r.error) throw r.error;
-  const active = new Set(clients.data!.map((c) => c.id));
-  const enabled = new Set(settings.data!.map((s) => s.client_id).filter((id) => active.has(id)));
-  const last = (id: string) => runs.data!.find((r) => r.ad_account_id === id)?.created_at ?? "";
-  const queue = accounts.data!.filter((a) => a.client_id && enabled.has(a.client_id)).sort((a, b) => last(a.id).localeCompare(last(b.id)));
-  const totals = { evaluated: 0, failed: 0, executed: 0 };
-  for (const account of queue) {
-    if (Date.now() - started > budgetMs) break;
-    try {
-      await evaluateAccount(account, "scheduled", null);
-      totals.evaluated++;
-      totals.executed += await runAutonomy(account);
-    } catch (e) {
-      // Um cliente com problema não impede os outros.
-      totals.failed++;
-      console.error("[otimização] avaliação diária:", e instanceof Error ? e.message : (e as { code?: string })?.code);
-    }
-  }
-  return totals;
+  return { executed: done, problem: null };
 }

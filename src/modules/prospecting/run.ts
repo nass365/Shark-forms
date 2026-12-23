@@ -143,7 +143,11 @@ export async function handleProspect(id: string): Promise<void> {
       return;
     }
     if (turn.book) {
-      const { error: bookError } = await db.rpc("prospect_book", { p_id: id, p_starts_at: new Date(turn.book).toISOString() });
+      const { error: bookError } = await db.rpc("agent_book", { p_id: id, p_starts_at: new Date(turn.book).toISOString() });
+      if (bookError?.code === "42501") {
+        await apply({ status: "human", why: `Quer marcar reunião: ${bookError.message}` });
+        return;
+      }
       if (bookError) {
         if (bookError.code !== "22023") throw bookError;
         turn = respond("schedule", "", context);
@@ -169,7 +173,9 @@ export async function sendFirst(id: string, channel: "whatsapp" | "email"): Prom
   return sendMessage(prospect, channel, "first", firstMessage({ sender: settings.sender_name, offer: settings.offer, clinic: prospect.name ?? "clínica", privacyUrl: privacyUrl() }));
 }
 
-async function outreach(db: Db): Promise<number> {
+/** Envia o que já foi autorizado por telefone e ainda não saiu. */
+export async function outreach(): Promise<number> {
+  const db = createAdminClient();
   const settings = await loadSettings(db);
   if (!settings.enabled || settings.stopped_at || (!emailConfig() && !whatsappConfig())) return 0;
   const { data: permits, error } = await db.from("contact_permissions").select("prospect_id, channel").eq("basis", "consent").is("revoked_at", null).order("created_at", { ascending: false }).limit(300);
@@ -198,12 +204,9 @@ async function outreach(db: Db): Promise<number> {
   return count;
 }
 
-/** Rotina agendada: responde o que ficou pendente, envia o que foi autorizado e pesquisa. */
-export async function runProspecting() {
-  const db = createAdminClient();
-  const { data: pending, error } = await db.from("prospect_messages").select("prospect_id").eq("direction", "in").is("handled_at", null).order("created_at").limit(20);
+/** Enquanto a resposta espera aprovação: pedido para parar não espera ninguém. */
+export async function honorOptOut(id: string): Promise<void> {
+  const { data, error } = await createAdminClient().from("prospect_messages").select("id, channel, body, intent").eq("prospect_id", id).eq("direction", "in").is("handled_at", null);
   if (error) throw error;
-  for (const id of new Set(pending.map((p) => p.prospect_id))) await handleProspect(id).catch((e) => console.error("[prospecção] resposta", (e as { code?: string }).code));
-  const sent = await outreach(db);
-  return { answered: pending.length, sent, research: await research(20_000) };
+  if (data.some((m) => intentOf(m, null) === "opt_out")) await handleProspect(id);
 }
