@@ -212,7 +212,7 @@ function RuleCard({
       </div>
 
       <div className="space-y-1.5 border-t pt-3">
-        <span className="rounded-md bg-emerald-500/12 px-1.5 py-0.5 text-[11px] font-bold text-emerald-700">ENTÃO</span>
+        <span className="rounded-md bg-emerald-500/12 px-1.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">ENTÃO</span>
         <ActionSelect rule={rule} options={targetOptions} />
       </div>
     </div>

@@ -2,9 +2,9 @@
 
 Página inicial da agência (`/dashboard`), com quatro abas: Visão geral, Clientes, SDR e Otimização. Cada cliente tem o próprio **Resumo** em `/c/<cliente>`. O antigo resumo dos formulários está em Formulários → Resumo (`/overview`).
 
-## A linha d'água
+## O bloco laranja
 
-Acima da linha fica o que todo relatório mostra: investimento, leads e CPL. Abaixo, o que decide: vendas, leads qualificados e custo por qualificado. No gráfico, as barras de cima e de baixo usam a mesma escala.
+Em cima fica o que todo relatório mostra: investimento, leads e CPL. No bloco laranja, o que decide: vendas, leads qualificados e custo por qualificado. No gráfico, as barras de cima e de baixo usam a mesma escala.
 
 ## Como cada número é contado
 

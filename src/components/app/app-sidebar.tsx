@@ -4,7 +4,7 @@ import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bot, Building2, FileText, Handshake, LayoutDashboard, LayoutTemplate, MessageSquareText, Plug, Radar, ScrollText, Settings, UsersRound, Waves } from "lucide-react";
-import { SharkIcon } from "@/components/brand/logo";
+import { NassIcon, NassOsLogo } from "@/components/brand/logo";
 import {
   Sidebar,
   SidebarContent,
@@ -90,13 +90,8 @@ export function AppSidebar({ nav, footer }: { nav: ReactNode; footer: ReactNode 
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" render={<Link href="/dashboard" />}>
-              <SharkIcon />
-              <div className="grid flex-1 text-left leading-tight">
-                <span className="truncate font-display font-extrabold tracking-tight">
-                  shark<span className="text-primary">forms</span>
-                </span>
-                <span className="truncate text-xs text-muted-foreground">Painel privado</span>
-              </div>
+              <NassIcon className="hidden size-8! group-data-[collapsible=icon]:block" />
+              <NassOsLogo className="h-5! w-auto! group-data-[collapsible=icon]:hidden" />
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

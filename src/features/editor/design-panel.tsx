@@ -11,7 +11,9 @@ import { ColorField, ImageField, Row, Section, Segmented, SwitchRow } from "./fi
 type Preset = { name: string } & Pick<DesignSettings, "backgroundColor" | "questionColor" | "answerColor" | "buttonColor" | "buttonTextColor">;
 
 const PRESETS: Preset[] = [
-  { name: "Shark", backgroundColor: "#ffffff", questionColor: "#0a1a2f", answerColor: "#0f6e8c", buttonColor: "#0f6e8c", buttonTextColor: "#ffffff" },
+  { name: "Nass", backgroundColor: "#111111", questionColor: "#f5f2ee", answerColor: "#ff7a1a", buttonColor: "#ff6d00", buttonTextColor: "#111111" },
+  { name: "Nass claro", backgroundColor: "#ffffff", questionColor: "#111111", answerColor: "#b83d00", buttonColor: "#ff6d00", buttonTextColor: "#111111" },
+  { name: "Petróleo", backgroundColor: "#ffffff", questionColor: "#0a1a2f", answerColor: "#0f6e8c", buttonColor: "#0f6e8c", buttonTextColor: "#ffffff" },
   { name: "Abismo", backgroundColor: "#0a1a2f", questionColor: "#e7f0f4", answerColor: "#3fb6d3", buttonColor: "#3fb6d3", buttonTextColor: "#04121c" },
   { name: "Grafite", backgroundColor: "#0b0d12", questionColor: "#f4f4f5", answerColor: "#a5b4fc", buttonColor: "#818cf8", buttonTextColor: "#0b0d12" },
   { name: "Areia", backgroundColor: "#f6f1e9", questionColor: "#3b2f24", answerColor: "#b4532a", buttonColor: "#b4532a", buttonTextColor: "#ffffff" },

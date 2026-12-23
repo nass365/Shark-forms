@@ -1,6 +1,6 @@
 # Análise de campanhas
 
-Aba **Análise** de cada cliente. Cruza três fontes: investimento (Meta), visitas ao formulário (Shark Forms) e andamento dos leads (CRM). Só lê: nada muda nas campanhas.
+Aba **Análise** de cada cliente. Cruza três fontes: investimento (Meta), visitas ao formulário (Formulários) e andamento dos leads (CRM). Só lê: nada muda nas campanhas.
 
 O agente é um motor de regras e estatística (`src/modules/analysis/engine.ts`), não um texto gerado por IA. Os mesmos números dão sempre a mesma análise, e cada problema aponta os dados que o sustentam.
 
@@ -52,6 +52,6 @@ Causas são sempre hipóteses, com o modo de verificar. Impacto é uma conta com
 ## Limites
 
 - Visitas só guardam a campanha a partir da publicação desta versão. Antes disso, a conversão por campanha aparece como “—”.
-- Leads de formulário instantâneo da Meta não passam pelo Shark Forms, então não entram no CRM.
+- Leads de formulário instantâneo da Meta não passam pelos formulários do Nass OS, então não entram no CRM.
 - Não há meta de custo por cliente: a comparação é só entre campanhas.
 - Testado com dados simulados, não com uma conta real da Meta.

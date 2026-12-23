@@ -15,7 +15,7 @@ export type FormTemplate = {
 };
 
 const choices = (...labels: string[]) => labels.map((label, i) => ({ id: `opt_${i + 1}`, label }));
-const accent = (color: string): Partial<DesignSettings> => ({ buttonColor: color, answerColor: color });
+const accent = (color: string): Partial<DesignSettings> => ({ buttonColor: color, answerColor: color, buttonTextColor: "#ffffff" });
 
 export const TEMPLATES: FormTemplate[] = [
   {
@@ -23,7 +23,7 @@ export const TEMPLATES: FormTemplate[] = [
     name: "Captura de leads",
     category: "Marketing",
     description: "Qualifique contatos interessados com nome, e-mail, WhatsApp e momento de compra.",
-    design: accent("#0f6e8c"),
+    design: { buttonColor: "#ff6d00", answerColor: "#b83d00", buttonTextColor: "#111111" },
     schema: {
       schemaVersion: SCHEMA_VERSION,
       welcome: { id: "welcome", title: "Vamos conversar?", description: "Leva menos de 1 minuto.", buttonLabel: "Começar" },

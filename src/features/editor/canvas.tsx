@@ -66,10 +66,10 @@ export function Canvas() {
         if (e.target === e.currentTarget) store.getState().select(null);
       }}
     >
-      <div className={`mx-auto flex max-w-2xl flex-col gap-3 px-4 py-8 sm:px-6 ${FONT_CLASS[design.fontFamily]}`} style={themeStyle(design)}>
+      <div data-form-surface className={`mx-auto flex max-w-2xl flex-col gap-3 px-4 py-8 sm:px-6 ${FONT_CLASS[design.fontFamily]}`} style={themeStyle(design)}>
         {welcome ? <WelcomeCard welcome={welcome} design={design} selected={selectedId === welcome.id} /> : null}
 
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd} modifiers={[verticalOnly]}>
+        <DndContext id="canvas" sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd} modifiers={[verticalOnly]}>
           <SortableContext items={blockIds} strategy={verticalListSortingStrategy}>
             {blockIds.map((id, index) => (
               <SortableBlockCard key={id} id={id} index={index} selected={selectedId === id} />
@@ -239,7 +239,7 @@ function SortableBlockCard({ id, index, selected }: { id: string; index: number;
       }
     >
       {ruleCount > 0 ? (
-        <span className="absolute top-2.5 right-28 hidden items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 font-sans text-[10px] font-medium text-primary group-hover/card:hidden sm:flex">
+        <span className="absolute top-2.5 right-28 hidden items-center gap-1 rounded-full bg-primary px-2 py-0.5 font-sans text-[10px] font-medium text-primary-foreground group-hover/card:hidden sm:flex">
           <GitBranch className="size-3" /> lógica
         </span>
       ) : null}

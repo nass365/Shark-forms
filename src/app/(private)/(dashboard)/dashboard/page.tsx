@@ -10,7 +10,7 @@ import { AdsFiltersBar } from "@/modules/ads/components/ads-filters";
 import { parseAdsFilters, type AdsFilters } from "@/modules/ads/filters";
 import { ActionHistory, AlertList, ClinicFunnel, ModuleSummaries, PortfolioTable, ProposalList } from "@/modules/panel/components/modules";
 import { Section, Tally } from "@/modules/panel/components/parts";
-import { addNumbers, WaterlinePanel } from "@/modules/panel/components/waterline-panel";
+import { addNumbers, ResultsPanel } from "@/modules/panel/components/results-panel";
 import { getAgencyPanel, getOptimizationPanel, panelRange } from "@/modules/panel/data";
 
 export const metadata: Metadata = { title: "Painel" };
@@ -82,7 +82,7 @@ async function Results({ session, filters, tab, tabHref }: { session: MemberSess
   }
   return (
     <div className="space-y-8">
-      <WaterlinePanel numbers={addNumbers(panel.clients.map((c) => c.numbers))} ads={panel.ads} since={panel.since} until={panel.until} showAds />
+      <ResultsPanel numbers={addNumbers(panel.clients.map((c) => c.numbers))} ads={panel.ads} since={panel.since} until={panel.until} showAds />
       <ModuleSummaries panel={panel} optimization={optimization!} clients={refs(session)} tabHref={tabHref} />
     </div>
   );

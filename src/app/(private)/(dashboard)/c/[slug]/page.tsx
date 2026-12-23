@@ -10,7 +10,7 @@ import { parseAdsFilters } from "@/modules/ads/filters";
 import { accountStatusLabel, moneyFormatter, statusLabel } from "@/modules/ads/model";
 import { listAppointments } from "@/modules/crm/data";
 import { Nothing, Section } from "@/modules/panel/components/parts";
-import { WaterlinePanel } from "@/modules/panel/components/waterline-panel";
+import { ResultsPanel } from "@/modules/panel/components/results-panel";
 import { getClientPanel, panelRange } from "@/modules/panel/data";
 import { costPer } from "@/modules/panel/metrics";
 
@@ -46,7 +46,7 @@ async function Summary({ params, searchParams }: Props) {
         <AdsFiltersBar filters={filters} accounts={[]} accountId="" range={panelRange(filters)} />
         {open?.count ? <Link href={`${base}/otimizacao`} className="text-sm font-medium text-primary underline-offset-4 hover:underline">{plural(open.count, "proposta de otimização em aberto", "propostas de otimização em aberto")}</Link> : null}
       </div>
-      <WaterlinePanel numbers={numbers} ads={ads} since={panel.since} until={panel.until} showAds={showAds} />
+      <ResultsPanel numbers={numbers} ads={ads} since={panel.since} until={panel.until} showAds={showAds} />
 
       {showAds ? (
         <Section title="Campanhas" href={accounts.length ? `${base}/campanhas` : undefined} linkLabel="Ver todas">

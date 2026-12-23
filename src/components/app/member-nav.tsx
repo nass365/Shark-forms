@@ -16,7 +16,7 @@ export async function MemberNav() {
     crm.items.push({ href: `/c/${c.slug}`, match: `/c/${c.slug}`, label: c.name, icon: "clients" });
   }
 
-  const groups: NavGroup[] = isAgency ? [{ label: "NASS OS", items: [{ href: "/dashboard", label: "Painel", icon: "panel" }] }, crm] : [crm];
+  const groups: NavGroup[] = isAgency ? [{ label: "Agência", items: [{ href: "/dashboard", label: "Painel", icon: "panel" }] }, crm] : [crm];
   if (isAgency) {
     groups.push(
       {

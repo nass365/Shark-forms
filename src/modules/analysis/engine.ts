@@ -29,7 +29,7 @@ export type CampaignMetrics = Funnels & {
   cpl: number | null; formRate: number | null; qualificationRate: number | null;
   costPerQualified: number | null; costPerScheduled: number | null; costPerWon: number | null;
 };
-export type Source = "Meta" | "Shark Forms" | "CRM" | "Cálculo";
+export type Source = "Meta" | "Formulários" | "CRM" | "Cálculo";
 export type Evidence = { id: string; label: string; value: string; source: Source };
 export type ProblemId =
   | "attribution" | "no_leads" | "cpl_misleading" | "costly_qualified" | "quality" | "pending" | "form" | "scheduling" | "no_show" | "no_conversion" | "crm_inconsistent";
@@ -174,7 +174,7 @@ function analyzeCampaign(m: CampaignMetrics, others: CampaignMetrics | null, top
     });
     causes.push(
       { problem: "attribution", hypothesis: "Os anúncios não levam os parâmetros da campanha no link.", check: "Abra o anúncio na Meta e veja se “Parâmetros de URL” tem utm_id e utm_campaign." },
-      { problem: "attribution", hypothesis: "Parte dos leads vem do formulário instantâneo da própria Meta, que não passa pelo Shark Forms.", check: "Veja no conjunto de anúncios se o local de conversão é “Formulários instantâneos”." },
+      { problem: "attribution", hypothesis: "Parte dos leads vem do formulário instantâneo da própria Meta, que não passa pelos formulários do Nass OS.", check: "Veja no conjunto de anúncios se o local de conversão é “Formulários instantâneos”." },
       { problem: "attribution", hypothesis: "A Meta está contando o mesmo envio mais de uma vez, ou outro evento de lead do site.", check: "No Gerenciador de Eventos, confira a deduplicação do evento Lead." },
     );
     recommendations.push({ problem: "attribution", action: "Antes de mudar o orçamento, inclua os parâmetros de URL nos anúncios e refaça a análise com os leads novos.", impact: "Não muda o resultado da campanha. Permite medir a qualidade, que hoje não é conhecida." });
@@ -354,10 +354,10 @@ function collectEvidence(m: CampaignMetrics, others: CampaignMetrics | null, top
   if (coverage(m) !== null) put("coverage", "Leads da Meta encontrados no CRM", percent(coverage(m)), "Cálculo");
   if (m.returning) put("returning", "Contatos antigos que responderam de novo", n(m.returning), "CRM");
   put("cpl", "CPL (investimento ÷ leads no CRM)", money(m.cpl), "Cálculo");
-  put("views", "Visitas ao formulário com esta campanha", m.views ? n(m.views) : "sem registro", "Shark Forms");
+  put("views", "Visitas ao formulário com esta campanha", m.views ? n(m.views) : "sem registro", "Formulários");
   if (m.views) {
-    put("starts", "Começaram a responder", n(m.starts), "Shark Forms");
-    put("completes", "Concluíram", n(m.completes), "Shark Forms");
+    put("starts", "Começaram a responder", n(m.starts), "Formulários");
+    put("completes", "Concluíram", n(m.completes), "Formulários");
     put("form_rate", "Conversão do formulário (concluíram ÷ visitas)", percent(m.formRate), "Cálculo");
   }
   put("qualified", "Leads qualificados", n(m.qualified), "CRM");

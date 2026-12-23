@@ -1,7 +1,7 @@
 import type { AgentId, AgentMode, TaskStatus } from "@/types/database";
 
 export const AGENTS: Record<AgentId, { name: string; role: string }> = {
-  intake: { name: "Recepção", role: "Transforma as respostas do Shark Forms em leads do CRM." },
+  intake: { name: "Recepção", role: "Transforma as respostas dos formulários em leads do CRM." },
   researcher: { name: "Pesquisador", role: "Encontra e avalia clínicas pela API do Google." },
   sdr: { name: "SDR", role: "Conversa com quem autorizou e marca reuniões." },
   analyst: { name: "Analista de campanhas", role: "Cruza Meta, formulários e CRM uma vez por semana." },

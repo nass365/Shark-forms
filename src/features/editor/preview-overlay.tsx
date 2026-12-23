@@ -86,6 +86,7 @@ export function PreviewOverlay({ onClose }: { onClose: () => void }) {
       <div className="flex min-h-0 flex-1 items-center justify-center p-3 sm:p-6">
         <motion.div
           layout
+          data-form-surface
           transition={{ type: "spring", stiffness: 260, damping: 30 }}
           className={
             device === "mobile"

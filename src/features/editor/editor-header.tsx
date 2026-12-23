@@ -179,7 +179,7 @@ export function EditorHeader({
           </Badge>
         )}
         {published && publication.hasUnpublishedChanges ? (
-          <Badge variant="outline" className="hidden border-amber-500/40 text-amber-700 lg:inline-flex">
+          <Badge variant="outline" className="hidden border-amber-500/40 text-amber-700 lg:inline-flex dark:text-amber-300">
             Alterações não publicadas
           </Badge>
         ) : null}
@@ -259,7 +259,7 @@ export function EditorHeader({
                       setIssuesOpen(false);
                     }}
                   >
-                    <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-amber-600" />
+                    <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-amber-600 dark:text-amber-300" />
                     {issue.message}
                   </button>
                 </li>

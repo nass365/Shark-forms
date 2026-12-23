@@ -43,7 +43,7 @@ async function Analysis({ params, searchParams }: Props) {
         <Card>
           <CardHeader>
             <CardTitle>Nova análise</CardTitle>
-            <CardDescription>Cruza o investimento da Meta com as visitas do Shark Forms e o andamento dos leads no CRM. Conta os leads que entraram no período e o que aconteceu com eles até agora. Nada muda nas campanhas.</CardDescription>
+            <CardDescription>Cruza o investimento da Meta com as visitas dos formulários e o andamento dos leads no CRM. Conta os leads que entraram no período e o que aconteceu com eles até agora. Nada muda nas campanhas.</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-wrap items-center gap-2">
             <AdsFiltersBar filters={filters} accounts={accounts.map((a) => ({ value: a.id, label: a.name }))} accountId={account.id} range={dateRange(filters, todayIn(account.timezone))} />

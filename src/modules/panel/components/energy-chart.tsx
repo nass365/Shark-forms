@@ -10,8 +10,8 @@ const FULL = 112;
 const label = (b: Bucket) => (b.from === b.to ? formatDateOnly(b.from) : `${formatDateOnly(b.from)} a ${formatDateOnly(b.to)}`);
 const height = (n: number, max: number) => (n > 0 ? Math.max((n / max) * FULL, 2) : 0);
 
-/** Leads acima da linha d'água, qualificados abaixo. A linha é a base das duas séries. */
-export function WaterChart({ series: { unit, buckets } }: { series: Series }) {
+/** Leads sobem do bloco laranja; os qualificados são recortados nele. Mesma escala, mesma base. */
+export function EnergyChart({ series: { unit, buckets } }: { series: Series }) {
   const [active, setActive] = useState<number | null>(null);
   const max = Math.max(...buckets.map((b) => b.leads), 1);
   const deepest = Math.max(...buckets.map((b) => b.qualified));
@@ -44,11 +44,10 @@ export function WaterChart({ series: { unit, buckets } }: { series: Series }) {
         ))}
         {active === null ? <span className="absolute -translate-x-1/2 text-xs font-medium tabular-nums" style={{ left: `clamp(1rem, ${center(peak)}%, calc(100% - 1rem))`, bottom: FULL + 4 }}>{formatNumber(max)}</span> : null}
       </div>
-      <Waterline />
-      <div className="flex items-start bg-abyss" style={{ height: Math.max(height(deepest, max), 8) + 12 }}>
+      <div className="flex items-start bg-energy" style={{ height: Math.max(height(deepest, max), 8) + 12 }}>
         {buckets.map((b, i) => (
           <div key={b.from} className="flex flex-1 justify-center px-px">
-            <div className={cn("animate-surface w-full max-w-6 origin-top rounded-b bg-chart-2 transition-opacity", active !== null && active !== i && "opacity-35")} style={{ height: height(b.qualified, max) }} />
+            <div className={cn("animate-surface w-full max-w-6 origin-top rounded-b bg-on-energy transition-opacity", active !== null && active !== i && "opacity-35")} style={{ height: height(b.qualified, max) }} />
           </div>
         ))}
       </div>
@@ -57,15 +56,10 @@ export function WaterChart({ series: { unit, buckets } }: { series: Series }) {
           <div className="pointer-events-none absolute top-0 z-10 w-44 -translate-x-1/2 rounded-lg border bg-popover px-3 py-2 text-xs shadow-md" style={{ left: `clamp(5.5rem, ${center(active!)}%, calc(100% - 5.5rem))` }}>
             <p className="text-muted-foreground">{label(current)}</p>
             <p className="mt-1 flex items-center gap-2"><span className="size-2 rounded-full bg-primary" aria-hidden />Leads<span className="ml-auto font-semibold tabular-nums">{formatNumber(current.leads)}</span></p>
-            <p className="flex items-center gap-2"><span className="size-2 rounded-full bg-chart-2" aria-hidden />Qualificados<span className="ml-auto font-semibold tabular-nums">{formatNumber(current.qualified)}</span></p>
+            <p className="flex items-center gap-2"><span className="size-2 rounded-full bg-on-energy ring-1 ring-foreground" aria-hidden />Qualificados<span className="ml-auto font-semibold tabular-nums">{formatNumber(current.qualified)}</span></p>
           </div>
         ) : null}
       </div>
     </div>
   );
-}
-
-/** A linha do símbolo da marca, com a ponta coral. */
-export function Waterline() {
-  return <div aria-hidden className="flex h-[3px] bg-primary"><span className="ml-auto w-12 bg-bite" /></div>;
 }

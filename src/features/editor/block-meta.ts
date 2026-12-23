@@ -28,11 +28,11 @@ export type LibraryItem =
 /** Cores de identificação por categoria (ícones do editor). */
 const TINT = {
   screen: "bg-slate-500/12 text-slate-600 dark:text-slate-300",
-  contact: "bg-sky-500/12 text-sky-600",
-  text: "bg-violet-500/12 text-violet-600",
-  choice: "bg-amber-500/14 text-amber-700",
-  scale: "bg-rose-500/12 text-rose-600",
-  other: "bg-emerald-500/12 text-emerald-600",
+  contact: "bg-sky-500/12 text-sky-600 dark:text-sky-300",
+  text: "bg-violet-500/12 text-violet-600 dark:text-violet-300",
+  choice: "bg-amber-500/14 text-amber-700 dark:text-amber-300",
+  scale: "bg-rose-500/12 text-rose-600 dark:text-rose-300",
+  other: "bg-emerald-500/12 text-emerald-600 dark:text-emerald-300",
 };
 
 export const BLOCK_ICON: Record<BlockType, LucideIcon> = {

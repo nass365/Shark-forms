@@ -6,7 +6,7 @@ import { moneyFormatter } from "@/modules/ads/model";
 import { formatMoney } from "@/modules/crm/model";
 import type { AdsSummary } from "../data";
 import { costPer, lowCoverage, toSeries, type ClientNumbers } from "../metrics";
-import { WaterChart, Waterline } from "./water-chart";
+import { EnergyChart } from "./energy-chart";
 
 type Numbers = Pick<ClientNumbers, "leads" | "qualified" | "won" | "won_value_cents" | "days">;
 type Figure = { label: string; value: string; hint: string };
@@ -17,10 +17,10 @@ export function addNumbers(clients: ClientNumbers[]): Numbers {
 }
 
 /**
- * Acima da linha, o que todo relatório mostra. Abaixo, o que decide. Cada número
+ * Em cima, o que todo relatório mostra. No bloco laranja, o que decide. Cada número
  * de baixo é o par do que está em cima dele.
  */
-export function WaterlinePanel({ numbers, ads, since, until, showAds }: { numbers: Numbers; ads: AdsSummary; since: string; until: string; showAds: boolean }) {
+export function ResultsPanel({ numbers, ads, since, until, showAds }: { numbers: Numbers; ads: AdsSummary; since: string; until: string; showAds: boolean }) {
   const [main, ...others] = ads.totals;
   const money = moneyFormatter(main?.currency ?? "BRL");
   const share = numbers.leads > 0 ? Math.round((numbers.qualified / numbers.leads) * 100) : null;
@@ -55,17 +55,17 @@ export function WaterlinePanel({ numbers, ads, since, until, showAds }: { number
         {numbers.leads > 0 ? (
           <div className="mt-4">
             <p className="flex items-center gap-2 px-5 text-xs text-muted-foreground sm:px-8"><span className="size-2 rounded-full bg-primary" aria-hidden />Leads por {series.unit}</p>
-            <WaterChart series={series} />
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 -mt-px bg-abyss px-5 pb-4 text-xs text-on-abyss/75 tabular-nums sm:px-8">
+            <EnergyChart series={series} />
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 -mt-px bg-energy px-5 pb-4 text-xs text-on-energy/85 tabular-nums sm:px-8">
               <span>{formatDateOnly(since)}</span>
-              <span className="flex items-center gap-2 max-sm:order-first max-sm:w-full"><span className="size-2 rounded-full bg-chart-2" aria-hidden />Quantos deles qualificaram</span>
+              <span className="flex items-center gap-2 max-sm:order-first max-sm:w-full"><span className="size-2 rounded-full bg-on-energy" aria-hidden />Quantos deles qualificaram</span>
               <span>{formatDateOnly(until)}</span>
             </div>
           </div>
         ) : (
-          <div className="pt-8"><p className="px-5 pb-8 text-sm text-muted-foreground sm:px-8">Nenhum lead chegou neste período.</p><Waterline /></div>
+          <div className="pt-8"><p className="px-5 pb-8 text-sm text-muted-foreground sm:px-8">Nenhum lead chegou neste período.</p></div>
         )}
-        <Figures items={below} className="-mt-px bg-abyss px-5 pt-3 pb-7 text-on-abyss sm:px-8" hintClass="text-on-abyss/75" />
+        <Figures items={below} className="-mt-px bg-energy px-5 pt-3 pb-7 text-on-energy sm:px-8" hintClass="text-on-energy/85" />
       </div>
 
       {notes.length ? <ul className="space-y-1.5 text-sm">{notes.map((n) => <li key={n} className="flex gap-2"><TriangleAlert className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />{n}</li>)}</ul> : null}

@@ -31,5 +31,5 @@ export default function ProspectingPrivacyPage() {
 async function Who() {
   await connection();
   const settings = await loadSettings(createAdminClient());
-  return <p>Responsável: <strong>{settings.sender_name}</strong>.{settings.privacy_email ? <> Contato para assuntos de privacidade: <a className="text-primary underline" href={`mailto:${settings.privacy_email}`}>{settings.privacy_email}</a>.</> : null}</p>;
+  return <p>Responsável: <strong>{settings.sender_name}</strong>.{settings.privacy_email ? <> Contato para assuntos de privacidade: <a className="text-brand-text underline" href={`mailto:${settings.privacy_email}`}>{settings.privacy_email}</a>.</> : null}</p>;
 }
