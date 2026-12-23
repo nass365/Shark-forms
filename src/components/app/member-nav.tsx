@@ -27,7 +27,7 @@ export async function MemberNav() {
           { href: "/responses", label: "Respostas", icon: "responses" },
         ],
       },
-      { label: "Gestão", items: [{ href: "/team", label: "Equipe", icon: "team" }, { href: "/audit", label: "Auditoria", icon: "audit" }] },
+      { label: "Gestão", items: [{ href: "/team", label: "Equipe", icon: "team" }, { href: "/integrations", label: "Integrações", icon: "integrations" }, { href: "/audit", label: "Auditoria", icon: "audit" }] },
     );
   }
   return <AppNav groups={groups} />;

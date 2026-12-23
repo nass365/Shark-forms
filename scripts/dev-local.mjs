@@ -4,10 +4,12 @@
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { createLocalDb } from "./local-supabase/db.mjs";
+import { createMetaServer, LOCAL_META } from "./local-supabase/meta.mjs";
 import { seed } from "./local-supabase/seed.mjs";
 import { createSupabaseServer, LOCAL_KEYS } from "./local-supabase/server.mjs";
 
 const API_PORT = 54321;
+const META_PORT = 54322;
 const APP_PORT = process.env.PORT ?? "3100";
 
 const mode = process.argv.includes("--build") ? "build" : process.argv.includes("--start") ? "start" : "dev";
@@ -17,6 +19,7 @@ if (mode !== "build") {
   const passwords = new Map();
   await seed(db, passwords);
   await new Promise((resolve, reject) => createSupabaseServer(db, { passwords }).once("error", reject).listen(API_PORT, "127.0.0.1", resolve));
+  await new Promise((resolve, reject) => createMetaServer().server.once("error", reject).listen(META_PORT, "127.0.0.1", resolve));
   console.log(`Banco local em http://127.0.0.1:${API_PORT}. Contas de teste em scripts/local-supabase/seed.mjs`);
 }
 
@@ -34,6 +37,12 @@ const next = spawn(process.execPath, ["node_modules/next/dist/bin/next", mode, .
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: LOCAL_KEYS.publishable,
     SUPABASE_SECRET_KEY: LOCAL_KEYS.secret,
     NEXT_PUBLIC_SITE_URL: `http://localhost:${APP_PORT}`,
+    META_APP_ID: LOCAL_META.appId,
+    META_APP_SECRET: LOCAL_META.appSecret,
+    META_TOKEN_ENCRYPTION_KEY: LOCAL_META.tokenKey,
+    META_LOGIN_CONFIG_ID: "",
+    META_MARKETING_API_VERSION: "",
+    META_LOCAL_SIMULATOR_URL: `http://127.0.0.1:${META_PORT}`,
   },
 });
 next.on("exit", (code) => process.exit(code ?? 0));

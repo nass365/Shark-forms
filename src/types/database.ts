@@ -57,6 +57,16 @@ type AuditRow = {
   id: number; client_id: string | null; actor_id: string | null; action: string; entity: string; entity_id: string | null; changes: Json; created_at: string;
 };
 
+export type MetaConnectionStatus = "active" | "expired";
+type MetaConnectionRow = {
+  id: string; meta_user_id: string; name: string; status: MetaConnectionStatus; expires_at: string | null; connected_by: string | null;
+  created_at: string; updated_at: string;
+};
+type AdAccountRow = {
+  id: string; connection_id: string; client_id: string | null; meta_account_id: string; name: string; currency: string; timezone: string;
+  account_status: number; available: boolean; created_at: string; updated_at: string;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -75,6 +85,10 @@ export type Database = {
       crm_activities: Table<ActivityRow, "client_id" | "lead_id" | "type">;
       crm_appointments: Table<AppointmentRow, "client_id" | "lead_id" | "title" | "starts_at">;
       crm_proposals: Table<ProposalRow, "client_id" | "lead_id" | "title" | "amount_cents">;
+      meta_connections: Table<MetaConnectionRow, "meta_user_id" | "name">;
+      meta_connection_tokens: Table<{ connection_id: string; ciphertext: string }, "connection_id" | "ciphertext">;
+      ad_accounts: Table<AdAccountRow, "connection_id" | "meta_account_id">;
+      meta_cache: Table<{ ad_account_id: string; key: string; payload: Json; fetched_at: string }, "ad_account_id" | "key" | "payload">;
       forms: {
         Row: {
           client_id: string;
@@ -208,6 +222,13 @@ export type Database = {
         Returns: { response_id: string; attempts: number; last_error: string | null; created_at: string }[];
       };
       retry_crm_intake: { Args: Record<PropertyKey, never>; Returns: number };
+      save_meta_connection: {
+        Args: { p_meta_user_id: string; p_name: string; p_expires_at: string | null; p_ciphertext: string; p_accounts: Json };
+        Returns: number;
+      };
+      sync_ad_accounts: { Args: { p_connection: string; p_accounts: Json }; Returns: number };
+      delete_meta_connection: { Args: { p_connection: string }; Returns: undefined };
+      forget_meta_user: { Args: { p_meta_user_id: string }; Returns: boolean };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
     };
     Enums: { [_ in never]: never };

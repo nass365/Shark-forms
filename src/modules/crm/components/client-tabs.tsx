@@ -8,14 +8,15 @@ const TABS = [
   { path: "pipeline", label: "Funil" },
   { path: "leads", label: "Lista" },
   { path: "agenda", label: "Agenda" },
+  { path: "campanhas", label: "Campanhas" },
   { path: "relatorios", label: "Relatórios" },
 ];
 
-export function ClientTabs({ slug }: { slug: string }) {
+export function ClientTabs({ slug, showAds }: { slug: string; showAds: boolean }) {
   const pathname = usePathname();
   return (
     <nav aria-label="Seções do CRM" className="-mb-px flex gap-1 overflow-x-auto">
-      {TABS.map((tab) => {
+      {TABS.filter((tab) => showAds || tab.path !== "campanhas").map((tab) => {
         const href = `/c/${slug}/${tab.path}`;
         const active = pathname === href || pathname.startsWith(`${href}/`);
         return (

@@ -3,7 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import type { Database } from "@/types/database";
 import { getPublicSupabaseEnv } from "@/lib/env";
 
-const PRIVATE_PREFIXES = ["/dashboard", "/forms", "/templates", "/responses", "/settings", "/clients", "/c", "/team", "/audit"];
+const PRIVATE_PREFIXES = ["/dashboard", "/forms", "/templates", "/responses", "/settings", "/clients", "/c", "/team", "/audit", "/integrations"];
 
 function isPrivate(pathname: string) {
   return pathname === "/" || PRIVATE_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));

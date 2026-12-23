@@ -232,6 +232,8 @@ Não é um serviço separado. É a camada que recebe um objetivo, escolhe ferram
 
 Tokens ficam no Vault. A tabela `integrations` guarda só a referência, o status e a validade. O painel mostra "conectado", nunca o token.
 
+**Como ficou nas contas de anúncios (dez/2026):** o token da Marketing API é cifrado pelo servidor (AES-256-GCM) antes de ir ao banco, e a chave fica só na hospedagem. Com o Vault, quem tivesse a chave secreta do Supabase leria o token; assim, uma cópia do banco sozinha não basta. As métricas são consultadas na hora, com cache de 15 minutos, em vez de coletadas por tarefa agendada, para caber no plano gratuito. Detalhes em [meta-ads.md](meta-ads.md).
+
 ## 12. Logs, auditoria e privacidade
 
 - **Auditoria** (`audit_log`): quem, quando, em qual cliente, qual ação, antes e depois. Só aceita inserção. Cobre acesso, permissões, exportações, exclusões, integrações, gastos e toda ação da IA.

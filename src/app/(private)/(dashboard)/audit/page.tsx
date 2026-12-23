@@ -13,15 +13,16 @@ import { RetryIntakeButton } from "@/modules/core/components/team";
 export const metadata: Metadata = { title: "Auditoria" };
 
 const PAGE = 50;
-const ACTIONS: Record<string, string> = { insert: "Criou", update: "Alterou", delete: "Excluiu", export: "Exportou" };
+const ACTIONS: Record<string, string> = { insert: "Criou", update: "Alterou", delete: "Excluiu", export: "Exportou", connect: "Conectou", disconnect: "Desconectou" };
 const ENTITIES: Record<string, string> = {
   clients: "cliente", agency_members: "acesso da agência", client_members: "acesso ao cliente", crm_leads: "cadastro do CRM",
   crm_stages: "etapa do funil", crm_appointments: "agendamento", crm_proposals: "proposta",
+  meta_connections: "conta da Meta", ad_accounts: "conta de anúncios",
 };
 const FIELDS: Record<string, string> = {
   name: "nome", company: "empresa", phone: "telefone", email: "e-mail", city: "cidade", notes: "observações", owner_id: "responsável", stage_id: "etapa",
   value_cents: "valor", status: "situação", source: "origem", campaign: "campanha", lost_reason: "motivo da perda", closed_at: "encerramento", role: "papel",
-  position: "ordem", title: "título", starts_at: "data", location: "local", converted_client_id: "conversão", linhas: "linhas", contact_name: "contato",
+  position: "ordem", title: "título", starts_at: "data", location: "local", converted_client_id: "conversão", linhas: "linhas", contas: "contas", client_id: "cliente", contact_name: "contato",
   contact_email: "e-mail do contato", contact_phone: "telefone do contato", segment: "segmento", amount_cents: "valor", duration_minutes: "duração",
 };
 

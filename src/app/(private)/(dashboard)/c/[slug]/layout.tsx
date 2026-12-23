@@ -17,18 +17,18 @@ export default function ClientLayout({ children, params }: { children: ReactNode
 }
 
 async function ClientHeader({ params }: { params: Promise<{ slug: string }> }) {
-  const { client } = await requireClient((await params).slug);
+  const { client, can } = await requireClient((await params).slug);
   const agency = client.kind === "agency";
   return (
     <header className="space-y-3 border-b">
       <div className="space-y-1">
-        <p className="text-xs font-medium text-muted-foreground">{agency ? "CRM comercial" : "Leads do cliente"}</p>
+        <p className="text-xs font-medium text-muted-foreground">{agency ? "CRM comercial" : "Cliente"}</p>
         <div className="flex items-center gap-2">
           <h1 className="font-heading text-2xl font-semibold tracking-tight">{client.name}</h1>
           {client.status !== "active" ? <Badge variant="outline">{CLIENT_STATUS_LABELS[client.status]}</Badge> : null}
         </div>
       </div>
-      <ClientTabs slug={client.slug} />
+      <ClientTabs slug={client.slug} showAds={can("ads.read")} />
     </header>
   );
 }

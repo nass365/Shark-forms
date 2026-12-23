@@ -11,9 +11,9 @@ export const ROLE_LABELS: Record<MemberRole, string> = {
 export const ROLE_HINTS: Record<MemberRole, string> = {
   owner: "Acesso total, inclusive à equipe da agência",
   admin: "Acesso total a todos os clientes",
-  traffic_manager: "Vê leads e relatórios do cliente escolhido",
+  traffic_manager: "Vê campanhas, leads e relatórios do cliente escolhido",
   sdr: "Atende e edita leads do cliente escolhido",
-  client_viewer: "Vê leads e relatórios, sem editar",
+  client_viewer: "Vê campanhas, leads e relatórios, sem editar",
 };
 
 export const CLIENT_STATUS_LABELS: Record<ClientStatus, string> = { active: "Ativo", paused: "Pausado", archived: "Arquivado" };
