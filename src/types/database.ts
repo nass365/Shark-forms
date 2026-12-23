@@ -31,16 +31,20 @@ type ClientRow = {
   id: string; kind: ClientKind; name: string; slug: string; status: ClientStatus; segment: string | null; city: string | null;
   contact_name: string | null; contact_email: string | null; contact_phone: string | null; created_at: string; updated_at: string;
 };
-type StageRow = { id: string; client_id: string; name: string; kind: StageKind; position: number; created_at: string };
+type StageRow = { id: string; client_id: string; name: string; kind: StageKind; position: number; is_qualified: boolean; created_at: string };
 type LeadRow = {
   id: string; client_id: string; stage_id: string; name: string; company: string | null; phone: string | null; email: string | null;
   city: string | null; value_cents: number | null; owner_id: string | null; source: LeadSource; form_id: string | null; form_title: string | null;
   campaign: string | null; notes: string | null; lost_reason: string | null; converted_client_id: string | null; created_by: string | null;
-  created_at: string; updated_at: string; stage_changed_at: string; closed_at: string | null; search: string;
+  created_at: string; updated_at: string; stage_changed_at: string; closed_at: string | null; qualified_at: string | null; search: string;
 };
 type LeadSourceRow = {
   id: string; client_id: string; lead_id: string; form_id: string | null; form_title: string | null; response_id: string | null;
-  utm_source: string | null; utm_medium: string | null; utm_campaign: string | null; utm_content: string | null; utm_term: string | null; created_at: string;
+  utm_source: string | null; utm_medium: string | null; utm_campaign: string | null; utm_content: string | null; utm_term: string | null; utm_id: string | null; created_at: string;
+};
+type CampaignAnalysisRow = {
+  id: string; client_id: string; ad_account_id: string | null; account_name: string; since: string; until: string; payload: Json;
+  created_by: string | null; created_at: string;
 };
 type ActivityRow = {
   id: string; client_id: string; lead_id: string; type: ActivityType; body: string | null; meta: Json; author_id: string | null; created_at: string;
@@ -89,6 +93,7 @@ export type Database = {
       meta_connection_tokens: Table<{ connection_id: string; ciphertext: string }, "connection_id" | "ciphertext">;
       ad_accounts: Table<AdAccountRow, "connection_id" | "meta_account_id">;
       meta_cache: Table<{ ad_account_id: string; key: string; payload: Json; fetched_at: string }, "ad_account_id" | "key" | "payload">;
+      campaign_analyses: Table<CampaignAnalysisRow, "client_id" | "account_name" | "since" | "until" | "payload">;
       forms: {
         Row: {
           client_id: string;
@@ -184,8 +189,8 @@ export type Database = {
         ];
       };
       form_events: {
-        Row: { id: string; form_id: string; event_type: FormEventType; session_id: string; created_at: string };
-        Insert: { id?: string; form_id: string; event_type: FormEventType; session_id: string; created_at?: string };
+        Row: { id: string; form_id: string; event_type: FormEventType; session_id: string; utm_id: string | null; utm_campaign: string | null; created_at: string };
+        Insert: { id?: string; form_id: string; event_type: FormEventType; session_id: string; utm_id?: string | null; utm_campaign?: string | null; created_at?: string };
         Update: { event_type?: FormEventType };
         Relationships: [
           {
@@ -226,6 +231,7 @@ export type Database = {
         Args: { p_meta_user_id: string; p_name: string; p_expires_at: string | null; p_ciphertext: string; p_accounts: Json };
         Returns: number;
       };
+      campaign_funnel: { Args: { p_client: string; p_since: string; p_until: string; p_tz: string }; Returns: Json };
       sync_ad_accounts: { Args: { p_connection: string; p_accounts: Json }; Returns: number };
       delete_meta_connection: { Args: { p_connection: string }; Returns: undefined };
       forget_meta_user: { Args: { p_meta_user_id: string }; Returns: boolean };

@@ -28,7 +28,7 @@ async function ClientHeader({ params }: { params: Promise<{ slug: string }> }) {
           {client.status !== "active" ? <Badge variant="outline">{CLIENT_STATUS_LABELS[client.status]}</Badge> : null}
         </div>
       </div>
-      <ClientTabs slug={client.slug} showAds={can("ads.read")} />
+      <ClientTabs slug={client.slug} hidden={[...(can("ads.read") ? [] : ["campanhas"]), ...(can("ads.analyze") ? [] : ["analise"])]} />
     </header>
   );
 }

@@ -14,6 +14,8 @@ export const formTokenSchema = z.string().max(200);
 export const eventPayloadSchema = z.object({
   sessionId: sessionIdSchema,
   type: z.enum(["view", "start"]),
+  /** Campanha da visita: permite medir a conversão do formulário por campanha. */
+  utm: z.object({ id: z.string().max(200).optional(), campaign: z.string().max(200).optional() }).optional(),
   token: z.string().max(200).optional(),
 });
 
@@ -50,6 +52,7 @@ export const responsePayloadSchema = z.object({
       utm_campaign: z.string().max(200).optional(),
       utm_content: z.string().max(200).optional(),
       utm_term: z.string().max(200).optional(),
+      utm_id: z.string().max(200).optional(),
       referrer: z.string().max(2000).optional(),
     })
     .optional(),

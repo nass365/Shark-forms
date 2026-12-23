@@ -134,10 +134,10 @@ describe("CSV de respostas", () => {
     expect(csv.startsWith(CSV_BOM)).toBe(true);
     const [header, row] = csv.slice(1).trim().split("\r\n");
     expect(header).toBe(
-      "ID da resposta;Formulário;Status;Iniciada em;Concluída em;Nome;Cor favorita;Quando;utm_source;utm_medium;utm_campaign;utm_content;utm_term;Origem (referrer)",
+      "ID da resposta;Formulário;Status;Iniciada em;Concluída em;Nome;Cor favorita;Quando;utm_source;utm_medium;utm_campaign;utm_content;utm_term;utm_id;Origem (referrer)",
     );
     expect(row).toBe(
-      `r1;Pesquisa;Concluída;${formatDateTime("2026-12-03T13:00:00.000Z")};${formatDateTime("2026-12-03T13:02:00.000Z")};"Ana; Maria";${choice!.label};25/12/2026;instagram;;;;;`,
+      `r1;Pesquisa;Concluída;${formatDateTime("2026-12-03T13:00:00.000Z")};${formatDateTime("2026-12-03T13:02:00.000Z")};"Ana; Maria";${choice!.label};25/12/2026;instagram;;;;;;`,
     );
     expect(formatDateTime("2026-12-03T13:00:00.000Z")).toBe("03/12/2026 às 10:00");
   });

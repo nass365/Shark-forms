@@ -10,7 +10,7 @@ import { searchTerm } from "./model";
  * client_id; o RLS repete a regra no banco.
  */
 type Tables = Database["public"]["Tables"];
-export type Stage = Pick<Tables["crm_stages"]["Row"], "id" | "name" | "kind" | "position">;
+export type Stage = Pick<Tables["crm_stages"]["Row"], "id" | "name" | "kind" | "position" | "is_qualified">;
 export type Person = { user_id: string; full_name: string };
 const LEAD_COLUMNS =
   "id, stage_id, name, company, phone, email, city, value_cents, owner_id, source, form_title, campaign, created_at, stage_changed_at" as const;
@@ -29,7 +29,7 @@ const EXPORT_MAX = 20_000;
 type Session = Pick<ClientSession, "supabase" | "client">;
 
 export async function listStages({ supabase, client }: Session): Promise<Stage[]> {
-  const { data, error } = await supabase.from("crm_stages").select("id, name, kind, position").eq("client_id", client.clientId).order("position");
+  const { data, error } = await supabase.from("crm_stages").select("id, name, kind, position, is_qualified").eq("client_id", client.clientId).order("position");
   if (error) throw error;
   return data;
 }

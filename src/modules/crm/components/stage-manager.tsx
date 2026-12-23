@@ -3,10 +3,11 @@
 import { useState } from "react";
 import { ArrowDown, ArrowUp, Plus, Settings2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { useAction } from "@/modules/core/components/form-kit";
-import { addStage, deleteStage, renameStage, shiftStage } from "../actions";
+import { addStage, deleteStage, renameStage, setStageQualified, shiftStage } from "../actions";
 import type { Stage } from "../data";
 
 export function StageManager({ clientId, stages }: { clientId: string; stages: Stage[] }) {
@@ -22,7 +23,7 @@ export function StageManager({ clientId, stages }: { clientId: string; stages: S
         <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Etapas do funil</DialogTitle>
-            <DialogDescription>Valem só para este cliente. As duas últimas encerram o atendimento e podem apenas ser renomeadas.</DialogDescription>
+            <DialogDescription>Valem só para este cliente. As duas últimas encerram o atendimento e podem apenas ser renomeadas. Marque as etapas em que o lead já é considerado qualificado: é o que as análises de campanha contam.</DialogDescription>
           </DialogHeader>
           <ul className="space-y-2">
             {stages.map((stage) => {
@@ -43,6 +44,7 @@ export function StageManager({ clientId, stages }: { clientId: string; stages: S
                   />
                   {stage.kind === "open" ? (
                     <>
+                      <label className="flex shrink-0 items-center gap-1.5 px-1 text-xs text-muted-foreground"><Checkbox checked={stage.is_qualified} disabled={pending} aria-label={`${stage.name} conta como lead qualificado`} onCheckedChange={(v) => run(() => setStageQualified(clientId, stage.id, v === true), "Etapa atualizada")} /> Qualif.</label>
                       <Button variant="ghost" size="icon-sm" disabled={pending || index === 0} aria-label={`Subir ${stage.name}`} onClick={() => run(() => shiftStage(clientId, stage.id, -1))}><ArrowUp /></Button>
                       <Button variant="ghost" size="icon-sm" disabled={pending || index === opened.length - 1} aria-label={`Descer ${stage.name}`} onClick={() => run(() => shiftStage(clientId, stage.id, 1))}><ArrowDown /></Button>
                       <Button variant="ghost" size="icon-sm" disabled={pending} aria-label={`Excluir ${stage.name}`} onClick={() => run(() => deleteStage(clientId, stage.id), "Etapa excluída")}><Trash2 /></Button>

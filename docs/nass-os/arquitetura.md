@@ -295,3 +295,5 @@ Microsserviços, Kubernetes, Kafka, um banco por cliente, API pública, aplicati
 - [Preços do Supabase](https://supabase.com/pricing), [pausa de projetos](https://supabase.com/kb/faqs/platform/free-project-pausing), [Queues](https://supabase.com/docs/guides/queues) e [Vault](https://supabase.com/docs/guides/database/vault)
 - [Autorização da Marketing API](https://developers.facebook.com/docs/marketing-api/get-started/authorization)
 - [Mensagens do WhatsApp](https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/send-messages) e [modelos](https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/overview)
+
+Análise de campanhas (Meta + formulários + CRM): implementada como motor de regras, ver [analise-campanhas.md](analise-campanhas.md).

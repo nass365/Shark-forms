@@ -62,13 +62,14 @@ async function post<T>(url: string, body: unknown): Promise<{ ok: true; data: T 
 
 /** Funil interno (sem cookies de terceiros). "complete" é registrado pelo servidor. */
 export function sendEvent(slug: string, type: "view" | "start") {
-  return post(`/api/public/forms/${encodeURIComponent(slug)}/events`, { sessionId: getSessionId(), type, token: formToken });
+  const { utm_id: id, utm_campaign: campaign } = utmMetadata();
+  return post(`/api/public/forms/${encodeURIComponent(slug)}/events`, { sessionId: getSessionId(), type, token: formToken, ...(id || campaign ? { utm: { id, campaign } } : {}) });
 }
 
 function utmMetadata() {
   const params = new URLSearchParams(window.location.search);
   const meta: Record<string, string> = {};
-  for (const key of ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"]) {
+  for (const key of ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "utm_id"]) {
     const v = params.get(key);
     if (v) meta[key] = v.slice(0, 200);
   }

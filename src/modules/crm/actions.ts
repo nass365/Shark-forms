@@ -254,6 +254,20 @@ export async function renameStage(clientId: string, stageId: string, name: unkno
   }
 }
 
+/** Define quais etapas contam como lead qualificado nas análises. */
+export async function setStageQualified(clientId: string, stageId: string, qualified: boolean): Promise<ActionResult> {
+  if (!validId(stageId) || typeof qualified !== "boolean") return BAD_ID;
+  try {
+    const { supabase } = await assertPermission(clientId, "stages.manage");
+    const { error } = await supabase.from("crm_stages").update({ is_qualified: qualified }).eq("client_id", clientId).eq("id", stageId);
+    if (error) throw error;
+    refresh();
+    return { ok: true, data: undefined };
+  } catch (error) {
+    return actionError(error, "Erro ao salvar a etapa");
+  }
+}
+
 /** Troca de lugar com a etapa em aberto vizinha. */
 export async function shiftStage(clientId: string, stageId: string, direction: -1 | 1): Promise<ActionResult> {
   if (!validId(stageId) || (direction !== -1 && direction !== 1)) return BAD_ID;

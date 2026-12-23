@@ -40,6 +40,12 @@ const ACCOUNTS = [
   { ...account(META_ACCOUNTS.extra, "Conta sem cliente", "USD", 2), campaigns: [] },
 ];
 
+/** Barata no CPL, ruim em qualidade: R$ 900 e 60 leads. Só entra com { demo: true }. */
+const DEMO_CAMPAIGN = {
+  id: "8003", name: "Avaliação grátis (público aberto)", effective_status: "ACTIVE", objective: "OUTCOME_LEADS", daily_budget: "3000",
+  adsets: [{ id: "7003", name: "Brasil 18-65", effective_status: "ACTIVE", optimization_goal: "OFFSITE_CONVERSIONS", ads: [ad("6004", "Imagem genérica", "ACTIVE", { title: "Avaliação grátis" }, [900, 90000, 60000, 1500, 60])] }],
+};
+
 const sum = (ads) => {
   const [spend, impressions, reach, clicks, leads] = ads.reduce((t, a) => t.map((v, i) => v + a.stats[i]), [0, 0, 0, 0, 0]);
   if (impressions === 0) return null;
@@ -59,8 +65,8 @@ function adsOfCampaign(c) {
   return c.adsets.flatMap((s) => s.ads);
 }
 
-function find(id) {
-  for (const a of ACCOUNTS) {
+function find(accounts, id) {
+  for (const a of accounts) {
     if (a.id === id) return { kind: "account", node: a, account: a };
     for (const campaign of a.campaigns) {
       if (campaign.id === id) return { kind: "campaign", node: campaign, account: a };
@@ -92,7 +98,8 @@ class GraphError extends Error {
  *   expiresIn: number | null, requests: { method: string, path: string, search: string }[], tokens: Set<string> }} MetaState
  */
 /** O estado devolvido permite aos testes simular recusas, limites e token vencido. */
-export function createMetaServer() {
+export function createMetaServer({ demo = false } = {}) {
+  const accounts = ACCOUNTS.map((a) => (demo && a.account_id === META_ACCOUNTS.sorriso ? { ...a, campaigns: [...a.campaigns, DEMO_CAMPAIGN] } : a));
   /** @type {MetaState} */
   const state = { permissions: ["ads_read"], accounts: Object.values(META_ACCOUNTS), failWith: null, pageSize: 200, expiresIn: 5183944, requests: [], tokens: new Set() };
   const codes = new Map();
@@ -149,11 +156,11 @@ export function createMetaServer() {
     if (path === "me") return { id: "555001", name: "Gestor de Teste" };
     if (path === "me/permissions") return { data: state.permissions.map((permission) => ({ permission, status: "granted" })) };
     if (state.failWith) throw new GraphError(state.failWith.status, state.failWith.code);
-    const visible = ACCOUNTS.filter((a) => state.accounts.includes(a.account_id));
+    const visible = accounts.filter((a) => state.accounts.includes(a.account_id));
     if (path === "me/adaccounts") return page(visible.map((a) => omit(a, "campaigns")), params);
 
     const [id, edge] = path.split("/");
-    const found = find(id);
+    const found = find(accounts, id);
     if (!found || !visible.includes(found.account)) throw new GraphError(400, 100, { error_subcode: 33 });
     if (!edge) return { id, name: found.node.name, account_id: found.account.account_id, ...(found.campaign ? { campaign: { id: found.campaign.id, name: found.campaign.name } } : {}) };
     if (edge === "insights") {

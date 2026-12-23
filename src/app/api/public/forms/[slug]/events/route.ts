@@ -36,7 +36,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
 
     const db = createAdminClient();
     const { error } = await db.from("form_events").upsert(
-      { form_id: form.id, session_id: parsed.data.sessionId, event_type: parsed.data.type },
+      { form_id: form.id, session_id: parsed.data.sessionId, event_type: parsed.data.type, utm_id: parsed.data.utm?.id || null, utm_campaign: parsed.data.utm?.campaign || null },
       { onConflict: "form_id,session_id,event_type", ignoreDuplicates: true },
     );
     if (error) throw error;

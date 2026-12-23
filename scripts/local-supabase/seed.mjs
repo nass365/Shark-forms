@@ -19,6 +19,43 @@ const SCHEMA = {
   logic: [],
 };
 
+/**
+ * Leads e visitas fictícios das campanhas 8001 e 8003 da Meta simulada: a mais
+ * barata no CPL tem a pior qualidade. @param {import("@electric-sql/pglite").PGlite} db @param {{ sorriso: string, form: string }} ids
+ */
+export async function seedCampaignResults(db, { sorriso, form }) {
+  const campaigns = [
+    // [id, nome, leads, qualificados, pendentes, agendados, compareceram, convertidos, visitas]
+    ["8001", "Implante dezembro", 35, 26, 3, 18, 13, 6, 90],
+    ["8003", "Avaliação grátis (público aberto)", 60, 12, 6, 5, 3, 1, 240],
+  ];
+  for (const [id, name, leads, qualified, pending, scheduled, done, won, views] of campaigns) {
+    await db.query(
+      `with n as (select i, gen_random_uuid() id, now() - make_interval(days => 9 + i % 18) came_at from generate_series(1, $4::int) i),
+       l as (insert into crm_leads (id, client_id, name, phone, source, form_id, form_title, campaign, created_at, stage_id, lost_reason, value_cents)
+         select n.id, $1, 'Contato ' || $2 || '-' || n.i, '+5511' || $2 || lpad(n.i::text, 5, '0'), 'form', $10, 'Avaliação gratuita', $3, n.came_at,
+           (select id from crm_stages s where s.client_id = $1 and s.name = case when n.i <= $9 then 'Convertido' when n.i <= $7 then 'Agendado' when n.i <= $5 then 'Qualificado'
+             when n.i <= $5::int + $6::int then 'Novo' else 'Perdido' end),
+           case when n.i > $5::int + $6::int then case when n.i % 3 = 0 then 'Sem orçamento' else 'Mora longe' end end, case when n.i <= $9 then 350000 end
+         from n returning id, created_at),
+       a as (insert into crm_appointments (client_id, lead_id, title, starts_at, status)
+         select $1, n.id, 'Avaliação', n.came_at + interval '3 days', case when n.i <= $8 then 'done' else 'no_show' end from n where n.i <= $7)
+       select 1`,
+      [sorriso, id, name, leads, qualified, pending, scheduled, done, won, form],
+    );
+    await db.query(
+      `insert into crm_lead_sources (client_id, lead_id, form_id, form_title, utm_source, utm_campaign, created_at)
+       select client_id, id, form_id, form_title, 'meta', campaign, created_at from crm_leads where client_id = $1 and campaign = $2`, [sorriso, name]);
+    await db.query("update crm_lead_sources set utm_id = $2 where client_id = $1 and utm_campaign = $3", [sorriso, id, name]);
+    for (const [type, total] of [["view", views], ["start", Math.round((views + leads) / 2)], ["complete", leads]]) {
+      await db.query(
+        `insert into form_events (form_id, event_type, session_id, utm_id, utm_campaign, created_at)
+         select $1, $2, 'visita-' || $3 || '-' || i, case when $2 = 'view' then $3 end, case when $2 = 'view' then $4 end, now() - make_interval(days => 9 + i % 18)
+         from generate_series(1, $5::int) i`, [form, type, id, name, total]);
+    }
+  }
+}
+
 /** @param {import("@electric-sql/pglite").PGlite} db @param {Map<string, string>} passwords */
 export async function seed(db, passwords) {
   for (const u of Object.values(USERS)) {

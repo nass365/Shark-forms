@@ -38,7 +38,7 @@ export function csvRow(values: unknown[]): string {
 
 type Column = { key: string; header: string; formId: string; block: Block };
 
-const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
+const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "utm_id"] as const;
 
 /**
  * Colunas de perguntas: na ordem do formulário. Com vários formulários, o

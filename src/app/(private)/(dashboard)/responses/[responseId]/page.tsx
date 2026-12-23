@@ -29,6 +29,7 @@ const UTM_LABELS: Record<string, string> = {
   utm_campaign: "Campanha",
   utm_content: "Conteúdo",
   utm_term: "Termo",
+  utm_id: "ID da campanha",
 };
 
 function durationBetween(start: string, end: string | null): string | null {
