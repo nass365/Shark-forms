@@ -62,10 +62,10 @@ Confirme também que **Allow new users to sign up** está desativado.
 
 A ordem importa: fora dela, os links `/f/...` podem parar.
 
-1. **Homologação primeiro:** repita os passos abaixo num segundo projeto Supabase gratuito.
-2. Exporte uma cópia dos dados (o plano gratuito não inclui backup diário).
-3. Ative a extensão **pg_cron** em Database → Extensions (processa a fila de respostas a cada minuto).
-4. No SQL Editor, rode nesta ordem: `20261224000000_rate_limits.sql`, `20261225000000_nass_core.sql`, `20261226000000_crm.sql`, `20261226120000_meta_ads.sql`, `20261226180000_campaign_analysis.sql`, `20261226200000_optimizer.sql`, `20261227100000_prospecting.sql`, `20261227200000_orchestrator.sql` e `20261227300000_panel.sql` (as três últimas têm data posterior à do passo 6, mas rodam antes). O site atual continua funcionando.
+1. **Homologação primeiro:** num segundo projeto Supabase gratuito, rode `supabase/setup-completo.sql`, crie seu usuário, rode `supabase/setup-admin.sql` e depois o passo 3.
+2. Em produção, exporte antes uma cópia dos dados (o plano gratuito não inclui backup diário).
+3. No SQL Editor, rode `supabase/atualizacao-nass-os.sql` uma única vez. Ele junta as nove migrações na ordem certa, ativa o pg_cron (fila de respostas a cada minuto) e, se algo falhar, não aplica nada.
+4. Confira que o site atual e um link `/f/...` continuam abrindo: a atualização do banco não depende do código novo.
 5. Publique o código (`main`).
 6. Confira um link `/f/...` e o login. Só então rode `20261227000000_close_public_form_listing.sql`.
 

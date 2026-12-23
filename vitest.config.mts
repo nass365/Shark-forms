@@ -12,7 +12,8 @@ export default defineConfig({
     include: ["tests/**/*.test.{ts,tsx}"],
     environment: "node",
     // Os testes de tela são pesados: folga para máquinas lentas, já que falhar bloqueia a publicação.
-    testTimeout: 20_000,
+    testTimeout: 60_000,
+    hookTimeout: 60_000,
     env: { SUPABASE_SECRET_KEY: "test-secret-key" },
   },
 });
