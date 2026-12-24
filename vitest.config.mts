@@ -1,6 +1,10 @@
 import { defineConfig } from "vitest/config";
 import { fileURLToPath } from "node:url";
 
+// A Vercel define NODE_ENV=production, e nesse modo o React não oferece o `act` que os testes de tela usam.
+// Precisa valer antes de os processos de teste nascerem: por isso fica aqui, e não em `test.env`.
+Object.assign(process.env, { NODE_ENV: "test" });
+
 export default defineConfig({
   resolve: {
     alias: {
